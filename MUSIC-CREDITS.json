@@ -1,0 +1,16 @@
+{
+  "title": "Órbita 107",
+  "file": "docs/assets/music/orbita-107.mp3",
+  "author": "La Frecuencia 107 · composición original",
+  "description": "Composición ambiental original, sintetizada por modos resonantes inspirados en la textura de un handpan; notas suaves y silencios.",
+  "bpm": 58,
+  "durationSeconds": 115.905306,
+  "sampleRateHz": 44100,
+  "channels": 2,
+  "codec": "MP3, 112 kbps",
+  "measuredMeanDbfs": -25.1,
+  "measuredPeakDbfs": -9.4,
+  "source": "tools/generate_handpan.py",
+  "externalSamples": false,
+  "notes": "No se incluyen grabaciones ni melodías de terceros. Activación voluntaria; sin autoplay."
+}

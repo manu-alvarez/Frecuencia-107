@@ -1,13 +1,14 @@
-import {mountPlasmas} from './plasma.mjs?v=1.3.0';
-import {mountBowls} from './bowls.mjs?v=1.3.0';
-import {mountVault} from './vault.mjs?v=1.3.0';
-import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.3.0';
-import {mountCosmos} from './cosmos.mjs?v=1.3.0';
-import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.3.0';
-import {toneGlyph} from './tone.mjs?v=1.3.0';
-import {mountGalaxy} from "./galaxy.mjs?v=1.3.0";
-import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.3.0";
-import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.3.0";
+import {mountBackgroundMusic} from './background-music.mjs?v=1.3.1';
+import {mountPlasmas} from './plasma.mjs?v=1.3.1';
+import {mountBowls} from './bowls.mjs?v=1.3.1';
+import {mountVault} from './vault.mjs?v=1.3.1';
+import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.3.1';
+import {mountCosmos} from './cosmos.mjs?v=1.3.1';
+import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.3.1';
+import {toneGlyph} from './tone.mjs?v=1.3.1';
+import {mountGalaxy} from "./galaxy.mjs?v=1.3.1";
+import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.3.1";
+import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.3.1";
 const $=id=>document.getElementById(id);
 const $$=sel=>[...document.querySelectorAll(sel)];
 const on=(id,event,fn)=>$(id).addEventListener(event,fn);
@@ -291,6 +292,7 @@ bowlControl=mountBowls($("bowlRoot"),{onPlay:()=>{stopSound();$("musicPlayer").p
 const plasmaNav=()=>{go('sincronario');setTimeout(()=>{$('plasmaRoot').scrollIntoView({block:'start',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'})},80)};
 on('explorePlasma','click',plasmaNav);
 const refreshPlasma=()=>plasmaControl?.refresh();window.addEventListener('focus',refreshPlasma);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlasma()});setInterval(refreshPlasma,60000);
+mountBackgroundMusic({toggle:$("backgroundMusicToggle"),play:$("backgroundMusicPlay"),slider:$("backgroundMusicVolume"),player:$("backgroundMusicPlayer"),status:$("backgroundMusicStatus")});
 updateMotion();updateCounters();renderStep();renderAtlas();showView();
 if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. Se conserva intacto; recupera una copia cuando puedas.");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){

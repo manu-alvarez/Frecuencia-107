@@ -1,4 +1,4 @@
-# La Frecuencia 107 · v1.3.0
+# La Frecuencia 107 · v1.3.1
 **Tu Brújula para este Atlas del Universo.**
 
 PWA en castellano, sin generación de IA en la nube ni dependencias de compilación. Exploración de ciclos, oráculo, escritura, respiración y creación. La custodia privada sincroniza el Atlas entre los dos sitios mediante una bóveda cifrada en el Mac, independiente de GitHub Pages.
@@ -35,3 +35,6 @@ Verifica calendarios, posiciones Tzolk’in, tonos, AES-GCM, archivos, API multi
 
 ### Plasmas, heptadas y audio de cuarzo
 En Ciclos se incluye un mapa de los siete plasmas y chakras en la interpretación de la Ley del Tiempo, 52 senderos de heptada y siete mudras históricos documentados como biblioteca independiente. En Frecuencia hay nueve cuencos originales con tonos fundamentales exactos; pueden descargarse a la caché con el botón voluntario, sin reproducir música ajena ni hacer promesas médicas.
+
+### Música de fondo
+Órbita 107 es una composición original inspirada en el handpan, de casi dos minutos, reproducible en bucle al tocar ♫. Mantiene su reproducción cuando se cambia de espacio dentro de la app; el nivel es independiente de los paisajes sonoros y cuencos. Empieza en silencio. Los metadatos están en `MUSIC-CREDITS.json` y la receta de síntesis en `tools/generate_handpan.py` (NumPy/SciPy y ffmpeg solo para regenerar el audio).

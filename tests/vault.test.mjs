@@ -59,7 +59,8 @@ test('la copia en dispositivo solo guarda revisión y sobre AES-GCM; conserva la
  assert.equal(mock.map.size,1);const record=[...mock.map.values()][0];assert.deepEqual(Object.keys(record).sort(),['envelope','revision']);assert.equal(record.revision,3);assert.ok(!JSON.stringify(record).includes(phrase));assert.ok(!JSON.stringify(record).includes('Estrella de prueba'));assert.equal((await decryptBackup((await cache.get()).envelope,phrase)).entries[0].title,'Estrella de prueba');
  const other=createVaultCache('https://otro.example.invalid:18491',{indexedDBImpl:mock.api});assert.equal(await other.get(),null);cache.close();other.close();
 });
-test('origen manual estricto: permite HTTPS con puerto y rechaza rutas, credenciales y parámetros',()=>{
+test('origen manual estricto: permite HTTPS con puerto y ruta dedicada; rechaza otras rutas, credenciales y parámetros',()=>{
+ assert.equal(validateVaultOrigin('https://mac.example/frecuencia-107/'),'https://mac.example/frecuencia-107');
  assert.equal(validateVaultOrigin('https://mi-mac.example.invalid:18491/'),'https://mi-mac.example.invalid:18491');for(const url of ['http://example.invalid','https://example.invalid/v1','https://example.invalid?a=1','https://user:pass@example.invalid','https://example.invalid/#hash','https://example.invalid/../','https://example.invalid/security'])assert.throws(()=>validateVaultOrigin(url));
 });
 

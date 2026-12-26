@@ -21,3 +21,15 @@
 body.quiet-mode .living-orb,.quiet-mode .cosmos-card::before{display:none}
 @media(prefers-reduced-motion:reduce){.orbit-ring,.orb-light,.chakra-node.active,.bowl-wheel i,.portal-card,.portal-art *,.cosmos-card::before,.avatar-art{animation:none!important}}
 .mudra-art{width:84px;height:84px;justify-self:start;display:block;filter:drop-shadow(0 0 8px #80caed75);border-radius:50%;background:radial-gradient(circle,#28527580,#0a142900 70%);animation:mudra-lumina 6s ease-in-out infinite}@keyframes mudra-lumina{0%,100%{filter:drop-shadow(0 0 4px #80caed55);transform:translateY(0)}50%{filter:drop-shadow(0 0 12px #80caedb0);transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.mudra-art{animation:none}}
+
+/* Handpan artwork and optional global soundtrack. */
+.background-toggle.music-active{color:#d8fff7;border-color:#76dfc680;box-shadow:0 0 16px #71e6c63c;background:#143d47}
+.handpan-panel{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center;gap:26px;margin:18px 0;background:radial-gradient(ellipse at 12% 50%,#274c7166,transparent 58%),#0a1429}
+.handpan-art{width:min(190px,100%);aspect-ratio:1;border-radius:50%;margin:auto;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 34% 25%,#8cbaad,#304f66 42%,#0d1d39 70%,#060c1c 81%);border:1px solid #d5cca284;box-shadow:0 0 34px #5ad2e04a,inset 0 0 18px #9dc9ca55}
+.handpan-art i{position:absolute;width:18%;height:13%;border-radius:50%;top:43.5%;left:41%;background:radial-gradient(ellipse,#d8d0a6,#6b847e 55%,#243d57 73%);box-shadow:inset 0 0 8px #f1e6b24d,0 1px 5px #020a15b3;transform:rotate(calc(var(--i)*51.43deg)) translateY(-61px)}
+.handpan-art i:nth-child(1){--i:0}.handpan-art i:nth-child(2){--i:1}.handpan-art i:nth-child(3){--i:2}.handpan-art i:nth-child(4){--i:3}.handpan-art i:nth-child(5){--i:4}.handpan-art i:nth-child(6){--i:5}.handpan-art i:nth-child(7){--i:6}
+.handpan-art b{display:grid;place-items:center;width:33%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#9eb5b0,#2b455b);color:#e9dfbc;border:1px solid #e8ddb074;box-shadow:inset 0 0 12px #bde8e975;font-family:Georgia,serif;font-size:1.55rem;font-weight:400;text-shadow:0 2px 6px #000}
+.handpan-art:after{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid #adf9e84b;animation:orb-glow 5s ease-in-out infinite;pointer-events:none}
+.handpan-content h2{margin-bottom:8px}.handpan-content .wrap-actions{margin-top:13px}.handpan-content label{display:block;margin-top:12px}.handpan-content audio{margin-top:10px}
+@media(max-width:660px){.handpan-panel{grid-template-columns:1fr;gap:12px}.handpan-art{width:145px}.handpan-art i{transform:rotate(calc(var(--i)*51.43deg)) translateY(-46px)}.top-actions{gap:4px}.top-actions .quiet{width:34px;min-height:34px}.brand{gap:7px}.brand-text small{letter-spacing:.13em}}
+@media(prefers-reduced-motion:reduce){.handpan-art:after{animation:none}}
