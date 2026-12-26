@@ -1,0 +1,16 @@
+{
+ "id": "./",
+ "name": "La Frecuencia 107",
+ "short_name": "Frecuencia 107",
+ "description": "Tu Brújula para este Atlas del Universo",
+ "lang": "es",
+ "start_url": "./#umbral",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#060a17",
+ "theme_color": "#070c1e",
+ "icons": [
+ {"src":"./assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+ {"src":"./assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+ ]
+}
