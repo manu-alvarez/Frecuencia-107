@@ -1,5 +1,5 @@
-import {kinInfo,kinNumber,localISO,parseDate,mod} from './core.mjs?v=1.1.1';
-import {PSI} from './psi-data.mjs?v=1.1.1';
+import {kinInfo,kinNumber,localISO,parseDate,mod} from './core.mjs?v=1.2.0';
+import {PSI} from './psi-data.mjs?v=1.2.0';
 export const wrap=(v,n)=>mod(v-1,n)+1;
 export const CASTLES=[['Rojo Oriental','Girar','Nacimiento y puesta en movimiento'],['Blanco Norte','Cruzar','Soltar y discernir'],['Azul Occidental','Quemar','Transformar y crear'],['Amarillo Sur','Dar','Integrar y madurar'],['Verde Central','Encantar','Reunir y trascender']];
 export const ARCHETYPES=['Fuerza Primigenia','Suma Sacerdotisa','Soñador','Inocente','Iniciado Serpiente','Hierofante','Avatar','Artista','Sanadora','Compasivo','Ilusionista','Sabio','Profeta','Mago','Vidente','Descubridor','Navegante','Yogui','Cambiador de Mundos','Iluminado'];
@@ -12,3 +12,13 @@ export function nextReturn(kin,date=localISO(),dir=1){let d=parseDate(date);if(!
 export function personalYear(birth,date=localISO()){const b=parseDate(birth),d=parseDate(date);if(!b||!d||b>d||!kinNumber(birth))return null;const y=d.getUTCFullYear(),yearFor=yy=>`${String(yy).padStart(4,'0')}-${birth.slice(5)}`;let start=yearFor(y);if(start>date)start=yearFor(y-1);const kin=kinNumber(start);return {age:Number(start.slice(0,4))-b.getUTCFullYear(),start,kin,next:yearFor(Number(start.slice(0,4))+1)}}
 export function birthWave(birth){let d=parseDate(birth);let n=kinNumber(birth);if(!d||!n)return null;let days=kinInfo(n).tone-1;while(days>0){d=new Date(d.getTime()-86400000);if(kinNumber(d.toISOString().slice(0,10))!==0)days--}const date=[];while(date.length<13){const s=d.toISOString().slice(0,10);if(kinNumber(s))date.push(s);d=new Date(d.getTime()+86400000)}return date}
 export function digitRoot(value){const digits=String(value).replace(/\D/g,'');if(!digits)return null;const steps=[Array.from(digits).reduce((s,d)=>s+Number(d),0)];while(steps.at(-1)>9)steps.push(Array.from(String(steps.at(-1))).reduce((s,d)=>s+Number(d),0));return steps}
+/** Harmonic module: 20 seals down, 13 consecutive columns left to right. */
+export function matrixCell(row,column){
+ if(!Number.isInteger(row)||row<1||row>20||!Number.isInteger(column)||column<1||column>13)return null;
+ const kin=(column-1)*20+row;
+ return {row,column,kin,tone:wrap(kin,13),portal:GAP[kin]===3,mystic:column===7,harmonic:Math.ceil(kin/4)};
+}
+export function toneParts(tone){
+ if(!Number.isInteger(tone)||tone<1||tone>13)return null;
+ return {dots:tone%5,bars:Math.floor(tone/5)};
+}

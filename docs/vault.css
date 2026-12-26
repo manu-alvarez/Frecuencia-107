@@ -1,0 +1,27 @@
+.vault-panel{display:grid;gap:.9rem;align-content:start;margin-bottom:1rem}
+.vault-panel h2,.vault-panel p{margin:0}
+.vault-form,.vault-field{display:flex;flex-direction:column;gap:.65rem;min-width:0}
+.vault-form .button{align-self:flex-start;max-width:100%;text-align:left}
+.vault-field span{font-size:.9rem;color:var(--muted,#b8cadb)}
+.vault-field input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;border:1px solid #53677e;border-radius:.65rem;background:#101b2c;color:#f5f7fb;padding:.8rem}
+.vault-field input:focus-visible,.vault-endpoint summary:focus-visible,.vault-offline-list summary:focus-visible{outline:2px solid #d5b56d;outline-offset:3px}
+.vault-choice{display:flex;align-items:flex-start;gap:.65rem;font-size:.92rem;line-height:1.55}
+.vault-choice input{margin-top:.25rem;flex:none;accent-color:#e4c378}
+.vault-status{border:1px solid #607c95;border-radius:.65rem;padding:.7rem .8rem;background:#14253b;line-height:1.5;color:#e5f1ff;overflow-wrap:anywhere;min-height:2.6rem}
+.vault-status[data-kind=ok]{border-color:#5a9a82;background:#132d28;color:#c4f1de}
+.vault-status[data-kind=warn]{border-color:#d6aa59;background:#2e2618;color:#ffe0a3}
+.vault-connected{color:#c4f1de;font-size:.88rem}
+.vault-endpoint{border:1px solid #506277;border-radius:.7rem;padding:.7rem .8rem;min-width:0}
+.vault-endpoint summary{cursor:pointer;color:#ecd198;font-weight:600;line-height:1.5}
+.vault-endpoint[open]>*+*{margin-top:.8rem}
+.vault-endpoint button+button{margin-left:.5rem}
+.vault-actions .button{white-space:normal;overflow-wrap:anywhere}
+.vault-offline-dialog{background:#121d2e;color:#eef3fb;border:1px solid #a48d65;border-radius:1rem;max-width:min(45rem,calc(100% - 1rem));width:100%;max-height:85dvh;margin:auto;padding:1.2rem;overflow:auto;box-shadow:0 12px 64px #000b}
+.vault-offline-dialog::backdrop{background:#010710c9}
+.vault-offline-dialog>*+*{margin-top:1rem}
+.vault-offline-list{display:flex;flex-direction:column;gap:.65rem}
+.vault-offline-list details{background:#1b2b42;border:1px solid #516179;border-radius:.65rem;padding:.75rem;min-width:0;overflow-wrap:anywhere}
+.vault-offline-list summary{cursor:pointer;font-weight:600}
+.vault-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:.75rem 0 0!important}
+.vault-cache-notice{border-left:3px solid #e4c378;padding-left:.8rem;color:#f3e5c4}
+@media (max-width:480px){.vault-form .button,.vault-actions .button,.vault-endpoint .button{width:100%;justify-content:center;text-align:center}.vault-endpoint button+button{margin-left:0}}

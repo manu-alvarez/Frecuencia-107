@@ -1,6 +1,10 @@
-import {attachmentKey,to64,from64} from "./core.mjs?v=1.1.1";
+import {attachmentKey,to64,from64} from "./core.mjs?v=1.2.0";
 const DB="frecuencia107-media",STORE="attachments";
-let database;
+let database, volatile=false;
+const memory=new Map();
+/** Decrypted attachments live only in session memory when the vault is open. */
+export function setVaultMedia(enabled){memory.clear();volatile=!!enabled}
+export function clearVaultMedia(){memory.clear()}
 function open(){
  if(!globalThis.indexedDB)throw Error("Este navegador no dispone de almacenamiento de archivos.");
  if(!database)database=new Promise((resolve,reject)=>{
@@ -22,13 +26,14 @@ async function transaction(mode,action){
  });
 }
 export async function readMedia(entryId,id){
+ if(volatile)return memory.get(attachmentKey(entryId,id))||null;
  const db=await open();return new Promise((resolve,reject)=>{
   const r=db.transaction(STORE,"readonly").objectStore(STORE).get(attachmentKey(entryId,id));
   r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);
  });
 }
-export function storeMedia(items){if(!items.length)return Promise.resolve();return transaction("readwrite",s=>{for(const x of items)s.put(x.blob,attachmentKey(x.entryId,x.id))})}
-export function removeMedia(entryId,ids){if(!ids.length)return Promise.resolve();return transaction("readwrite",s=>{for(const id of ids)s.delete(attachmentKey(entryId,id))})}
+export function storeMedia(items){if(volatile){for(const x of items)memory.set(attachmentKey(x.entryId,x.id),x.blob);return Promise.resolve()}if(!items.length)return Promise.resolve();return transaction("readwrite",s=>{for(const x of items)s.put(x.blob,attachmentKey(x.entryId,x.id))})}
+export function removeMedia(entryId,ids){if(volatile){for(const id of ids)memory.delete(attachmentKey(entryId,id));return Promise.resolve()}if(!ids.length)return Promise.resolve();return transaction("readwrite",s=>{for(const id of ids)s.delete(attachmentKey(entryId,id))})}
 export async function backupMedia(entries){
  const files=[];
  for(const entry of entries)for(const m of entry.attachments||[]){

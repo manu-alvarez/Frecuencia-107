@@ -1,7 +1,7 @@
-# La Frecuencia 107 · v1.1.1
+# La Frecuencia 107 · v1.2.0
 **Tu Brújula para este Atlas del Universo.**
 
-Un refugio para el uso personal de cada visitante y una PWA estática en castellano. Brújula de reflexión, Atlas de memorias que crece con tus entradas, paisaje sonoro, mandalas y creación, mapa interactivo del sincronario y custodia de tus datos. La constelación del origen muestra el oráculo de cinco posiciones, onda de 13 días, castillo de 52 Kin, arquetipo, Psi Crono, retornos y números espejo; hilos y ecos recuperan tus propias notas de forma local sin inventar conexiones. No necesita APIs, IA en la nube, dependencias de compilación ni cuentas de terceros.
+PWA en castellano, sin generación de IA en la nube ni dependencias de compilación. Exploración de ciclos, oráculo, escritura, respiración y creación. La custodia privada sincroniza el Atlas entre los dos sitios mediante una bóveda cifrada en el Mac, independiente de GitHub Pages.
 
 ## Acceso
 - GitHub Pages: https://manu-alvarez.github.io/Frecuencia-107/
@@ -11,27 +11,24 @@ Un refugio para el uso personal de cada visitante y una PWA estática en castell
 ```sh
 python3 -m http.server 10707 --bind 127.0.0.1 --directory docs
 ```
-Abre http://127.0.0.1:10707. Para instalar desde iPhone o Mac, usa un origen HTTPS compatible (localhost para desarrollo). En iPhone, abre el sitio directamente en Safari y usa Compartir → Añadir a pantalla de inicio. No expongas el servidor de desarrollo a Internet.
+Abre http://127.0.0.1:10707. En iPhone, utiliza Safari en HTTPS y Compartir → Añadir a pantalla de inicio.
 
 ## Espacios
-- Umbral: portal, Kin del día y pregunta contextual.
-- Brújula: sentir, comprender, crear y guardar un gesto posible.
-- Atlas: notas, etiquetas, favoritos, búsqueda, constelaciones y archivos adjuntos.
-- Frecuencia: respiración a ritmo cómodo, tres paisajes sonoros originales en MP3 y reproductor nativo, audio del dispositivo, mandala exportable/guardable, escritura, voz local (si instalada), símbolos de reflexión.
-- Ciclos: fecha natal opcional, 260 combinaciones, oráculo diná­mico, ondas/castillos, Psi Crono, 20 arquetipos, relaciones aritméticas y recuerdos conectados por fecha o palabra.
-- Custodia: ancla, movimiento reducido, copias completas JSON y AES-GCM/PBKDF2 con adjuntos, importación de antiguas copias v1 y nuevas v2.
+- Umbral: portal animado, Kin diario, 13 lunas, Psi Crono y mirador celeste.
+- Brújula: sentir, comprender, crear.
+- Atlas: notas, etiquetas, favoritos, búsqueda, constelaciones y archivos adjuntos al abrir la bóveda.
+- Frecuencia: respiración a ritmo cómodo, tres grabaciones ambientales reales CC0, audio del dispositivo, mandala, escritura y voz española local si está instalada.
+- Ciclos: módulo armónico de 13 columnas × 20 filas; 52 PAG, columna mística, tonos con puntos y barras; oráculo, castillos, ondas, Psi Crono, arquetipos y relaciones de calendario. Dreamspell es una tradición esotérica moderna, no la cuenta ceremonial maya viva.
+- Custodia: AES-GCM/PBKDF2, activación única, control de revisiones, resolución explícita de conflictos y copia cifrada en navegador y dispositivo.
 
-## Datos y multimedia
-El Atlas y fecha de perfil se guardan en localStorage; los archivos en IndexedDB, no se cargan a Internet. Cada navegador y origen son independientes por diseño. Las copias cifradas permiten transferir los recuerdos y archivos a otro dispositivo. La app no cifra automáticamente el almacenamiento de navegador; la copia cifrada requiere contraseña de al menos ocho caracteres. Mantén una copia fuera del navegador; no se puede recuperar una clave perdida. Se admiten fotos, audio, vídeo corto y documentos, hasta 12 MiB por archivo y 30 MiB de archivos en el Atlas para que el backup completo pueda procesarse con fiabilidad en móviles. La reproducción local depende del soporte de formato y volumen del dispositivo. No se envían textos a una IA ni se seleccionan voces de red. Los tres MP3 son síntesis original de ruido natural, no música ni grabaciones protegidas.
+## Bóveda
+El propietario configura su propio origen HTTPS una sola vez (por ejemplo, un servidor privado en su red). La bóveda empieza sin activar; el código único está en el Mac, en su carpeta de aplicación. La contraseña se elige e introduce en el navegador; nunca se guarda en Git, código o servidor. Las credenciales y los datos descifrados permanecen en RAM mientras está abierta; el servidor recibe solo sobres cifrados. IndexedDB guarda la última revisión cifrada, si hay espacio. Un servidor compatible puede replicar las revisiones cifradas a una carpeta de respaldo. El navegador permite recuperar/descargar la copia, abrir los textos en solo lectura sin conexión o exportar datos voluntariamente. Con el Mac apagado no se sincronizan cambios. Si hay una edición simultánea, el sistema no sobreescribe otra revisión: permite recuperar y combinar. Las copias anteriores del navegador no se borran automáticamente; se pueden incorporar al activar la bóveda.
 
-## Desarrollo
-- `docs/core.mjs`: fechas, entradas, validación y copias.
-- `docs/galaxy-core.mjs`, `psi-data.mjs`, `galaxy.mjs`: cálculos, tablas y experiencia de ciclos.
-- `docs/media.mjs`: almacenamiento y copias de adjuntos.
-- `docs/sw.js`: PWA offline con recursos versionados y soporte de rangos de audio.
-- Fuentes y método accesibles desde Ciclos → Fuentes.
-- `tests/*.test.mjs`: `node --test tests/*.test.mjs` (Node moderno y Web Crypto).
+## Multimedia
+Imágenes de Webb NASA/ESA/CSA/STScI con sus créditos y fuentes; esquema original de Orión. Grabaciones reales de campo CC0 de SamsterBirdies y Cinetony. Véase `ASSETS-CREDITS.json`. Animación suave de portada, iconos, tarjetas y resonancias; modo de movimiento reducido. Hasta 12 MiB por adjunto y 30 MiB de archivos en Atlas para el tamaño del formato cifrado actual.
 
-El sistema moderno Dreamspell se diferencia de los calendarios mayas de comunidades vivas. Los textos son preguntas originales y propuestas simbólicas, no predicciones, afirmaciones físicas, diagnósticos ni sustitutos de ayuda humana. La ilustración central y la del Avatar son originales. La guía está en tu interior.
-
-Esta edición pública no incorpora fechas natales personales ni diarios. Todos pueden introducir su propia fecha en el navegador. Los datos no se comparten entre orígenes (la edición alojada separadamente no sincroniza automáticamente). El almacenamiento de navegador es por origen, no una caja fuerte.
+## Pruebas
+```sh
+node --test tests/*.test.mjs
+```
+Verifica calendarios, posiciones Tzolk’in, tonos, AES-GCM, archivos, API multipart, CAS, integridad, caché y fusión. No ejecuta llamadas a la bóveda real.

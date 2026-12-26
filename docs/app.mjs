@@ -1,15 +1,20 @@
-import {mountGalaxy} from "./galaxy.mjs?v=1.1.1";
-import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.1.1";
-import {readMedia,storeMedia,removeMedia,backupMedia,importMedia} from "./media.mjs?v=1.1.1";
+import {mountVault} from './vault.mjs?v=1.2.0';
+import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.2.0';
+import {mountCosmos} from './cosmos.mjs?v=1.2.0';
+import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.2.0';
+import {toneGlyph} from './tone.mjs?v=1.2.0';
+import {mountGalaxy} from "./galaxy.mjs?v=1.2.0";
+import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.2.0";
+import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.2.0";
 const $=id=>document.getElementById(id);
 const $$=sel=>[...document.querySelectorAll(sel)];
 const on=(id,event,fn)=>$(id).addEventListener(event,fn);
 const node=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
-const key="frecuencia107.v1";
-let state={entries:[],anchor:"",quiet:false};
-let hadStorageError=false;
-try{const raw=localStorage.getItem(key);if(raw){const stored=JSON.parse(raw);const validated=validateBackup({...stored,format:"frecuencia107",version:2},{metadataOnly:true});state={...validated,quiet:!!stored.quiet}}}catch(e){hadStorageError=true;console.warn("Local data could not be opened",e)}
-function persist(next){try{if(hadStorageError){const previous=localStorage.getItem(key);if(previous!==null)localStorage.setItem(key+".recovery."+Date.now(),previous);hadStorageError=false}localStorage.setItem(key,JSON.stringify(next));state=next;return true}catch{toast("No se pudo guardar en este navegador. Conserva tus datos y exporta una copia.");return false}}
+const key="frecuencia107.v1",qkey="frecuencia107.effects.quiet";
+let state={entries:[],anchor:"",quiet:false},legacyState={entries:[],anchor:"",quiet:false},legacyBirth='',vaultSession=false,vault=null,hadStorageError=false;
+try{const raw=localStorage.getItem(key);if(raw){const stored=JSON.parse(raw);legacyState={...validateBackup({...stored,format:"frecuencia107",version:2},{metadataOnly:true}),quiet:!!stored.quiet}}legacyBirth=localStorage.getItem('frecuencia107.profile.v1')||$('galaxyRoot').dataset.birth||'';state.quiet=localStorage.getItem(qkey)==='true'||legacyState.quiet}catch(e){hadStorageError=true;console.warn("Local data could not be opened",e)}
+function requirePersonal(){if(vaultSession)return true;go('custodia');toast('Abre tu bóveda para guardar recuerdos y archivos. Los ciclos y el refugio siguen abiertos.');return false}
+function persist(next){if(!requirePersonal())return false;state=next;vault?.notifyChange();return true}
 let toastTimer;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3800)}
 function updateCounters(){$("backupCount").textContent=state.entries.length;$("anchorPreview").textContent=state.anchor||"Puedes guardar algo que quieras recordar cuando necesites un punto de apoyo.";$("helpAnchor").textContent=state.anchor?"Tu ancla: "+state.anchor:""}
@@ -35,16 +40,18 @@ $$("[data-close]").forEach(x=>x.addEventListener("click",()=>$(x.dataset.close).
 $$("[data-open-help]").forEach(x=>x.addEventListener("click",()=>{updateCounters();$("helpDialog").showModal()}));
 const prefersReduced=matchMedia("(prefers-reduced-motion: reduce)");
 function updateMotion(){document.body.classList.toggle("quiet-mode",state.quiet||prefersReduced.matches);$("quietMode").checked=state.quiet;$("motionToggle").setAttribute("aria-pressed",String(state.quiet));$("motionToggle").title=state.quiet?"Activar efectos visuales":"Reducir efectos visuales"}
-function setQuiet(v){if(persist({...state,quiet:v})){updateMotion();toast(v?"Efectos visuales reducidos.":"Efectos visuales activados.")}}
+function setQuiet(v){state={...state,quiet:v};try{localStorage.setItem(qkey,String(v))}catch{}updateMotion();toast(v?"Efectos visuales reducidos.":"Efectos visuales activados.")}
 on("motionToggle","click",()=>setQuiet(!state.quiet));on("quietMode","change",e=>setQuiet(e.target.checked));prefersReduced.addEventListener?.("change",updateMotion);
 function refreshToday(){
  const date=localISO(),kin=kinNumber(date),info=kinInfo(kin);
  $("todayDate").textContent=new Date(date+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toUpperCase();
  $("dailyKinName").textContent=info?`Kin ${kin} · ${info.name}`:"Día 0.0 · Fuera de la cuenta";
- $("dailyKinMeta").textContent=info?`Onda ${info.wave} · Tono ${info.tone} · Dreamspell`:"29 de febrero en la convención Dreamspell";
+ $("dailyKinMeta").textContent=info?`Onda ${info.wave} · Tono ${info.tone}${GAP[kin]===3?" · Portal de Activación Galáctica":""} · Dreamspell`:"29 de febrero en la convención Dreamspell";
  $("dailyQuestion").textContent=info?info.prompt:dailyQuestion(date);
+ const moon=moonDate(date),psi=psiFor(date);$("dailyDetails").textContent=[moon?.pause?'Día 0.0':moon?.outOfTime?'Día fuera del tiempo':moon?`Luna ${moon.moon} · día ${moon.day} · ${moon.plasma}`:'',psi?`Psi Crono ${psi}`:''].filter(Boolean).join(' · ');
+ $("dailyTone").replaceChildren(...(info?[toneGlyph(info.tone)]:[]));
 }
-refreshToday();setInterval(refreshToday,60000);
+refreshToday();setInterval(refreshToday,60000);window.addEventListener("focus",refreshToday);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshToday()});
 // Decorative stars, made with device-native canvas; no remote assets.
 const stars=$("stars"),sc=stars.getContext("2d");let bgStars=[],cw=0,ch=0;
 function resizeStars(){cw=innerWidth;ch=innerHeight;const dpr=Math.min(devicePixelRatio||1,2);stars.width=Math.round(cw*dpr);stars.height=Math.round(ch*dpr);sc.setTransform(dpr,0,0,dpr,0,0);bgStars=Array.from({length:Math.min(140,Math.ceil(cw*ch/10500))},()=>({x:Math.random()*cw,y:Math.random()*ch,r:Math.random()*1.25+.25,phase:Math.random()*Math.PI*2,a:Math.random()*.55+.08}));}
@@ -73,7 +80,7 @@ on("compassForm","submit",e=>{e.preventDefault();const content=makeReflection(mo
 for(const [id,[label]] of Object.entries(CATEGORIES)){for(const target of ["atlasCategory","entryCategory"]){const opt=node("option","",label);opt.value=id;$(target).append(opt)}}
 let favorites=false,editing=null,staged=[],mediaUrls=[],mediaRevision=0;
 function cleanupMediaPreviews(){mediaRevision++;for(const u of mediaUrls)URL.revokeObjectURL(u);mediaUrls=[]}
-function formEntry(entry){editing=entry||null;staged=(entry?.attachments||[]).map(meta=>({meta,blob:null}));$("entryHeading").textContent=entry?"Editar estrella":"Nueva estrella";$("entryTitle").value=entry?.title||"";$("entryCategory").value=entry?.category||"recuerdo";$("entryDate").value=entry?.date||localISO();$("entryText").value=entry?.text||"";$("entryTags").value=entry?.tags?.join(", ")||"";$("entryFavorite").checked=entry?.favorite||false;$("deleteEntry").hidden=!entry;$("entryFiles").value="";renderEntryMedia();$("entryDialog").showModal()}
+function formEntry(entry){if(!requirePersonal())return false;editing=entry||null;staged=(entry?.attachments||[]).map(meta=>({meta,blob:null}));$("entryHeading").textContent=entry?"Editar estrella":"Nueva estrella";$("entryTitle").value=entry?.title||"";$("entryCategory").value=entry?.category||"recuerdo";$("entryDate").value=entry?.date||localISO();$("entryText").value=entry?.text||"";$("entryTags").value=entry?.tags?.join(", ")||"";$("entryFavorite").checked=entry?.favorite||false;$("deleteEntry").hidden=!entry;$("entryFiles").value="";renderEntryMedia();$("entryDialog").showModal();return true}
 function stagedBytes(){return staged.reduce((n,x)=>n+x.meta.size,0)+state.entries.filter(e=>e.id!==editing?.id).reduce((n,e)=>n+(e.attachments||[]).reduce((v,a)=>v+a.size,0),0)}
 function stageFile(file,name=file.name){
  if(!file.size||file.size>MAX_ATTACHMENT_BYTES){toast("El archivo debe tener entre 1 byte y 12 MiB.");return false}
@@ -106,7 +113,7 @@ on("entryFiles","change",e=>{let count=0;for(const f of e.target.files||[])if(st
 on("entryDialog","close",()=>{cleanupMediaPreviews();staged=[];$("entryMediaList").replaceChildren()});
 on("newEntry","click",()=>formEntry());
 on("entryForm","submit",async e=>{
- e.preventDefault();const btn=$("entrySave");btn.disabled=true;
+ e.preventDefault();if(!requirePersonal())return;const btn=$("entrySave");btn.disabled=true;
  try{
   const entry=newEntry({title:$("entryTitle").value,text:$("entryText").value,category:$("entryCategory").value,date:$("entryDate").value,tags:$("entryTags").value,favorite:$("entryFavorite").checked,attachments:staged.map(x=>x.meta)},editing);
   const added=staged.filter(x=>x.blob).map(x=>({entryId:entry.id,id:x.meta.id,blob:x.blob}));
@@ -119,10 +126,11 @@ on("entryForm","submit",async e=>{
 on("deleteEntry","click",()=>{if(!editing||!confirm("¿Eliminar esta estrella y sus archivos del Atlas? Exporta antes una copia si deseas conservarlos."))return;const entry=editing;if(persist({...state,entries:state.entries.filter(x=>x.id!==entry.id)})){$("entryDialog").close();renderAtlas();updateCounters();removeMedia(entry.id,(entry.attachments||[]).map(a=>a.id)).catch(console.warn);toast("Estrella eliminada.")}});
 on("atlasSearch","input",renderAtlas);on("atlasCategory","change",renderAtlas);on("onlyFavorites","click",()=>{favorites=!favorites;$("onlyFavorites").setAttribute("aria-pressed",String(favorites));$("onlyFavorites").textContent=favorites?"★ Favoritas":"☆ Favoritas";renderAtlas()});
 function renderAtlas(){
+ const lock=$('atlasLock');lock.hidden=vaultSession;
  const entries=searchEntries(state.entries,$("atlasSearch").value,$("atlasCategory").value,favorites);
  $("atlasCount").textContent=`${entries.length} ${entries.length===1?"estrella":"estrellas"}`;
  const map=$("constellation"),list=$("entryList");map.replaceChildren();list.replaceChildren();
- if(!entries.length){const empty=node("div","empty-map");const symbol=node("div");symbol.append(node("i"),node("span","",state.entries.length?"Ninguna estrella coincide con estos filtros.":"El universo espera tu propia historia."));empty.append(symbol);map.append(empty);list.append(node("div","empty",state.entries.length?"Prueba otra palabra o categoría.":"Guarda una reflexión, una creación o tu primer recuerdo."));$("constellationCaption").textContent="La forma de la constelación es una visualización artística de tus entradas.";return}
+ if(!entries.length){const empty=node("div","empty-map");const symbol=node("div");symbol.append(node("i"),node("span","",state.entries.length?"Ninguna estrella coincide con estos filtros.":vaultSession?"El universo espera tu propia historia.":"Tu constelación está a salvo."));empty.append(symbol);map.append(empty);list.append(node("div","empty",state.entries.length?"Prueba otra palabra o categoría.":vaultSession?"Guarda una reflexión, una creación o tu primer recuerdo.":"Abre la bóveda personal para ver y guardar tus recuerdos."));$("constellationCaption").textContent="La forma de la constelación es una visualización artística de tus entradas.";return}
  const visible=entries.slice(0,30),N=visible.length;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("preserveAspectRatio","none");svg.classList.add("constellation-lines");
  const points=visible.map((e,i)=>{const r=Math.sqrt((i+.5)/N),a=i*2.39996323-0.6;return {x:50+Math.cos(a)*r*43,y:50+Math.sin(a)*r*39,e}});
@@ -144,10 +152,10 @@ function pauseBreathing(){if(!breathRunning)return;breathRunning=false;elapsed+=
 function resetBreathing(){pauseBreathing();elapsed=0;remaining=Number($("breathDuration").value)*1000;$("breathPhase").textContent="Aquí";$("breathOrb").style.transform="none";$("breathStart").textContent="Comenzar";$("breathDuration").disabled=false;$("breathPace").disabled=false;breathRender()}
 on("breathStart","click",()=>{if(breathRunning){pauseBreathing();return}if(remaining<=0)resetBreathing();breathRunning=true;breathStarted=performance.now();$("breathDuration").disabled=true;$("breathPace").disabled=true;$("breathStart").textContent="Pausar";breathRAF=requestAnimationFrame(breatheFrame)});
 on("breathReset","click",resetBreathing);on("breathDuration","change",resetBreathing);on("breathPace","change",resetBreathing);breathRender();
-// Original nonmusical nature ambience. Direct user-triggered native HTML audio for Safari/iOS.
-const ambient=$("ambientPlayer"),soundNames={ocean:"Océano",rain:"Lluvia",wind:"Viento"};
+// Real field recordings (CC0), credits in UI and docs. Direct user-triggered native HTML audio for Safari/iOS.
+const ambient=$("ambientPlayer"),soundNames={ocean:"Océano · olas de Whidbey Island",rain:"Lluvia · gotas entre hojas",wind:"Viento · bosque y aves"};
 let noisemode="",soundGeneration=0;
-function soundState(label){$("soundStatus").textContent=label;$$("[data-sound]").forEach(b=>{const active=b.dataset.sound===noisemode&&!ambient.paused;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
+function soundState(label){$("soundStatus").textContent=label;$("soundVisual").classList.toggle("playing",!ambient.paused&&!!noisemode);$$("[data-sound]").forEach(b=>{const active=b.dataset.sound===noisemode&&!ambient.paused;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
 function startSound(mode){
  const generation=++soundGeneration;noisemode=mode;ambient.pause();ambient.src=new URL(`./assets/sound/${mode}.mp3`,location.href).href;ambient.hidden=false;ambient.volume=Number($("soundVolume").value);soundState("Preparando "+soundNames[mode]+"…");
  // Call play directly within click handler, before any async task consumes Safari user activation.
@@ -177,7 +185,7 @@ on("undoStroke","click",()=>{if(strokes.length){strokes.pop();renderDrawing()}})
 on("clearDrawing","click",()=>{if(strokes.length&&!confirm("¿Limpiar el mandala actual?"))return;strokes=[];renderDrawing()});
 function download(blob,name){const url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 on("saveDrawing","click",()=>{canvas.toBlob(blob=>{if(blob){download(blob,"Frecuencia107-mandala-"+localISO()+".png");toast("Mandala preparado para descargar.")}else toast("No se pudo exportar el dibujo.")},"image/png")});
-on("saveDrawingAtlas","click",()=>{canvas.toBlob(blob=>{if(!blob){toast("No se pudo preparar el dibujo.");return}formEntry();$("entryCategory").value="creacion";$("entryTitle").value="Mi mandala de luz · "+localISO();stageFile(blob,"Mandala-"+localISO()+".png");renderEntryMedia()},"image/png")});
+on("saveDrawingAtlas","click",()=>{canvas.toBlob(blob=>{if(!blob){toast("No se pudo preparar el dibujo.");return}if(!formEntry())return;$("entryCategory").value="creacion";$("entryTitle").value="Mi mandala de luz · "+localISO();stageFile(blob,"Mandala-"+localISO()+".png");renderEntryMedia()},"image/png")});
 on("saveCreation","click",()=>{try{if(save(newEntry({title:$("creativeTitle").value,text:$("creativeText").value,date:localISO(),category:"creacion"}))){$("creativeTitle").value="";$("creativeText").value="";go("atlas");toast("Creación guardada en tu Atlas.")}}catch(err){toast(err.message)}});
 function stopSpeech(){if("speechSynthesis" in window)speechSynthesis.cancel();$("readCreation").textContent="Escuchar mis palabras"}
 function loadVoices(){
@@ -198,36 +206,67 @@ on("readCreation","click",()=>{
 });
 let card=null;
 on("drawCard","click",()=>{const n=Math.floor(Math.random()*33);if(n<20){const s=SEALS[n];card={title:`${s[0]} ${s[1]} · ${s[2]}`,prompt:s[3]}}else{const t=TONES[n-20];card={title:`${t[0]} · ${t[2]}`,prompt:t[3]}}$("drawnCard").textContent=card.title;$("drawnPrompt").textContent=card.prompt;$("saveCard").hidden=false});
-on("saveCard","click",()=>{if(!card)return;formEntry(newEntry({title:card.title,text:card.prompt+"\n\nMi reflexión:\n",category:"simbolo",date:localISO()}));$("entryHeading").textContent="Guardar símbolo";$("deleteEntry").hidden=true;editing=null});
+on("saveCard","click",()=>{if(!card)return;if(!formEntry(newEntry({title:card.title,text:card.prompt+"\n\nMi reflexión:\n",category:"simbolo",date:localISO()})))return;$("entryHeading").textContent="Guardar símbolo";$("deleteEntry").hidden=true;editing=null});
 // Sincronario
 const colorClass={Rojo:"red",Roja:"red",Blanco:"white",Blanca:"white",Azul:"blue",Amarillo:"yellow",Amarilla:"yellow"};
 let selectedKin=kinNumber(localISO())||107;
 const matrix=$("kinMatrix");
-for(let s=1;s<=20;s++){for(let t=1;t<=13;t++){const n=Array.from({length:13},(_,i)=>s+i*20).find(n=>mod(n-1,13)+1===t),info=kinInfo(n),b=node("button",colorClass[info.color],String(n));b.type="button";b.dataset.kin=n;b.title=info.name;b.setAttribute("aria-label",`Kin ${n}, ${info.name}`);b.addEventListener("click",()=>{selectKin(n,"Selección del mapa");$("kinResult").scrollIntoView({block:"nearest",behavior:state.quiet||prefersReduced.matches?"instant":"smooth"})});matrix.append(b)}}
+const legendCell=(txt,cls='matrix-label')=>node('span',cls,txt);
+matrix.append(legendCell('Sello','matrix-label matrix-corner'));
+for(let c=1;c<=13;c++)matrix.append(legendCell(String(c),c===7?'matrix-col mystic-label':'matrix-col'));
+for(let s=1;s<=20;s++){
+ const seal=SEALS[s-1],label=legendCell(seal[0],`matrix-label ${colorClass[seal[1]]}-label`);label.title=`${s} · ${seal[0]}`;matrix.append(label);
+ for(let c=1;c<=13;c++){
+ const cell=matrixCell(s,c),n=cell.kin,info=kinInfo(n),b=node('button',`${colorClass[info.color]}${cell.portal?' pag':''}${cell.mystic?' mystic':''}`);
+ b.type='button';b.dataset.kin=n;b.title=`Kin ${n} · ${info.name}${cell.portal?' · Portal de Activación Galáctica':''}${cell.mystic?' · Columna Mística':''}`;
+ b.setAttribute('aria-label',b.title);b.append(toneGlyph(cell.tone),node('span','matrix-number',String(n)));if(cell.portal)b.append(node('span','matrix-portal-marker','✦'));
+ b.addEventListener('click',()=>{selectKin(n,'Selección del mapa');$("kinResult").scrollIntoView({block:'nearest',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'})});matrix.append(b);
+ }
+}
+on('matrixCompact','click',()=>{const v=matrix.classList.toggle('compact');$('matrixCompact').setAttribute('aria-pressed',String(v));$('matrixCompact').textContent=v?'Ampliar símbolos':'Ver mapa completo'});
 function selectKin(n,context=""){
  const info=kinInfo(n),res=$("kinResult"),wave=$("waveGrid");selectedKin=n;res.replaceChildren();wave.replaceChildren();
  if(!info){res.append(node("h3","","Día 0.0"),node("p","muted","En la convención Dreamspell el 29 de febrero no recibe Kin. Explora el día anterior o el siguiente."));$("waveName").textContent="Sin onda asignada para 0.0.";return}
- res.append(node("div","kin-n",`KIN ${n} · ${context||"EXPLORACIÓN"}`),node("h3","",info.name),node("p","muted",`Sello ${info.seal} · ${info.quality} · Tono ${info.tone} · ${info.stage}`),node("p","",info.prompt),node("p","gold",info.tonePrompt));
- const saveSymbol=node("button","button ghost small","Reflexionar y guardar");saveSymbol.addEventListener("click",()=>{formEntry();$("entryCategory").value="simbolo";$("entryTitle").value=`Kin ${n} · ${info.name}`;$("entryText").value=`${info.prompt}\n${info.tonePrompt}\n\n`});res.append(saveSymbol);
+ res.append(node("div","kin-n",`KIN ${n} · ${context||"EXPLORACIÓN"}`),node("h3","",info.name),toneGlyph(info.tone),node("p","muted",`Sello ${info.seal} · ${info.quality} · Tono ${info.tone} · ${info.stage}`),node("p","",info.prompt),node("p","gold",info.tonePrompt));
+ const col=Math.floor((n-1)/20)+1, attributes=[`Armónico ${Math.ceil(n/4)} · Columna ${col} · Fila ${info.seal}`];
+ if(GAP[n]===3)attributes.push('Portal de Activación Galáctica');if(col===7)attributes.push('Columna Mística');if(n===130||n===131)attributes.push('Centro del Tzolk’in');
+ res.append(node('p','matrix-context',attributes.join(' · ')));
+ const saveSymbol=node("button","button ghost small","Reflexionar y guardar");saveSymbol.addEventListener("click",()=>{if(!formEntry())return;$("entryCategory").value="simbolo";$("entryTitle").value=`Kin ${n} · ${info.name}`;$("entryText").value=`${info.prompt}\n${info.tonePrompt}\n\n`});res.append(saveSymbol);
  for(let i=0;i<13;i++){const k=info.waveStart+i,b=node("button",k===n?"active":"");b.append(node("span","",String(i+1)),node("b","",String(k)));b.setAttribute("aria-label",`Día ${i+1}, Kin ${k}`);b.addEventListener("click",()=>selectKin(k,"Selección de la onda"));wave.append(b)}$("waveName").textContent=`Onda ${info.wave} · ${kinInfo(info.waveStart).name} · ${info.waveStart}–${info.waveStart+12}`;
  $$("[data-kin]").forEach(b=>{b.classList.toggle("selected",+b.dataset.kin===n);b.classList.toggle("today",+b.dataset.kin===kinNumber(localISO()));b.setAttribute("aria-pressed",String(+b.dataset.kin===n))});
 }
 $("kinDate").value=localISO();selectKin(selectedKin,"HOY");
+let lastCycleDate=localISO();
+function refreshDailyCycle(){const now=localISO();if(now===lastCycleDate)return;const wasToday=$('kinDate').value===lastCycleDate&&selectedKin===kinNumber(lastCycleDate);lastCycleDate=now;if(wasToday){$('kinDate').value=now;selectKin(kinNumber(now),'HOY')}else $$('[data-kin]').forEach(b=>b.classList.toggle('today',+b.dataset.kin===kinNumber(now)));galaxy?.refresh()}
+setInterval(refreshDailyCycle,60000);window.addEventListener('focus',refreshDailyCycle);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyCycle()});
 on("kinDate","change",()=>{const n=kinNumber($("kinDate").value);if(n===null){toast("Elige una fecha válida.");return}selectKin(n,$("kinDate").value.split("-").reverse().join("/"))});
 on("kinToday","click",()=>{$("kinDate").value=localISO();selectKin(kinNumber(localISO()),"HOY")});
-on("birthKin","click",()=>{const birth=$("galaxyRoot").dataset.birth||"";$("kinDate").value=birth;selectKin(107,"KIN 107");$("kinResult").scrollIntoView({block:"nearest",behavior:state.quiet||prefersReduced.matches?"instant":"smooth"})});
-function renderSymbols(tones=false){const lib=$("symbolLibrary");lib.replaceChildren();(tones?TONES:SEALS).forEach((a,i)=>{const article=node("article");article.append(node("p","symbol-num",(tones?"TONO ":"SELLO ")+(i+1)),node("h3","",tones?a[0]:a[0]+" "+a[1]),node("p","gold",a[2]),node("p","",a[3]));lib.append(article)});$("showSeals").classList.toggle("active",!tones);$("showTones").classList.toggle("active",tones)}
+on("birthKin","click",()=>{const birth=galaxy?.profile()||"";$("kinDate").value=birth;selectKin(107,"KIN 107");$("kinResult").scrollIntoView({block:"nearest",behavior:state.quiet||prefersReduced.matches?"instant":"smooth"})});
+function renderSymbols(tones=false){const lib=$("symbolLibrary");lib.replaceChildren();(tones?TONES:SEALS).forEach((a,i)=>{const article=node("article");article.append(node("p","symbol-num",(tones?"TONO ":"SELLO ")+(i+1)),...(tones?[toneGlyph(i+1)]:[]),node("h3","",tones?a[0]:a[0]+" "+a[1]),node("p","gold",a[2]),node("p","",a[3]));lib.append(article)});$("showSeals").classList.toggle("active",!tones);$("showTones").classList.toggle("active",tones)}
 on("showSeals","click",()=>renderSymbols(false));on("showTones","click",()=>renderSymbols(true));renderSymbols();
-const galaxy=mountGalaxy($("galaxyRoot"),{getEntries:()=>state.entries,onReflect:(title,text)=>{formEntry();$("entryCategory").value="simbolo";$("entryTitle").value=title;$("entryText").value=text;},onExplore:n=>{selectKin(n,"MAPA GALÁCTICO");$("kinResult").scrollIntoView({block:"nearest",behavior:state.quiet||prefersReduced.matches?"instant":"smooth"})}});
+const galaxy=mountGalaxy($("galaxyRoot"),{volatileProfile:true,onProfileChange:()=>{if(vaultSession)vault?.notifyChange()},getEntries:()=>state.entries,onReflect:(title,text)=>{if(!formEntry())return;$("entryCategory").value="simbolo";$("entryTitle").value=title;$("entryText").value=text;},onExplore:n=>{selectKin(n,"MAPA GALÁCTICO");$("kinResult").scrollIntoView({block:"nearest",behavior:state.quiet||prefersReduced.matches?"instant":"smooth"})}});
 // Custodia
 on("saveAnchor","click",()=>{if(persist({...state,anchor:$("anchorText").value.trim()})){updateCounters();toast("Ancla guardada.")}});
 function downloadBackup(data,encrypted=false){download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`Frecuencia107-${localISO()}${encrypted?"-cifrada":""}.json`)}
-async function completeBackup(){const files=await backupMedia(state.entries);return backup(state.entries,state.anchor,files,galaxy?.profile())}
-on("exportPlain","click",async()=>{if(!confirm("Esta copia JSON incluye tus textos y archivos sin cifrar. ¿Descargarla?"))return;const btn=$("exportPlain");btn.disabled=true;try{downloadBackup(await completeBackup());toast("Copia JSON preparada, incluidos los adjuntos.")}catch(e){toast(e.message)}finally{btn.disabled=false}});
-on("exportEncrypted","click",async()=>{const btn=$("exportEncrypted");btn.disabled=true;try{const out=await encryptBackup(await completeBackup(),$("backupPass").value);downloadBackup(out,true);$("backupPass").value="";toast("Copia cifrada preparada, incluidos los adjuntos.")}catch(e){toast(e.message)}finally{btn.disabled=false}});
+async function completeBackup(){if(!vaultSession){const files=await backupMedia(legacyState.entries);return backup(legacyState.entries,legacyState.anchor,files,legacyBirth)}const files=await backupMedia(state.entries);return backup(state.entries,state.anchor,files,galaxy?.profile())}
+function setVaultAccess(open){
+ vaultSession=open;setVaultMedia(open);state={entries:[],anchor:'',quiet:state.quiet};
+ if(!open){resetReflection();['creativeTitle','creativeText','entryTitle','entryText','entryTags','atlasSearch','backupPass','importPass','anchorText'].forEach(id=>{$(id).value=''});$('entryFiles').value='';$('importFile').value='';$('importName').textContent='No hay archivo seleccionado.';importFile=null;
+ if($('entryDialog').open)$('entryDialog').close();cleanupMediaPreviews();editing=null;staged=[];$('entryMediaList').replaceChildren();stopSpeech();clearMusic();}
+
+ galaxy?.setProfile('');renderAtlas();updateCounters();$('vaultBanner').textContent=open?'Bóveda abierta · tus recuerdos se sincronizan con el Mac.':'Bóveda cerrada · los espacios de exploración están disponibles.';
+ $('vaultBanner').classList.toggle('open',open);$('personalTools').hidden=!open;
+}
+async function loadVaultSnapshot(raw){const data=validateBackup(raw);clearVaultMedia();await importMedia(data.files||[],data.entries);state={...state,entries:data.entries,anchor:data.anchor};galaxy?.setProfile(data.profileBirth||'');$('anchorText').value=state.anchor;renderAtlas();updateCounters();galaxy?.refresh()}
+vault=mountVault($('vaultRoot'),{endpoint:VAULT_ENDPOINT,allowEndpointInput:VAULT_ENDPOINT_EDITABLE,exportSnapshot:completeBackup,loadSnapshot:loadVaultSnapshot,onUnlock:()=>setVaultAccess(true),onLock:()=>setVaultAccess(false)});
+$('legacyNotice').hidden=!(legacyState.entries.length||legacyState.anchor||legacyBirth);
+$('personalTools').hidden=true;
+on("exportPlain","click",async()=>{if(!requirePersonal())return;if(!confirm("Esta copia JSON incluye tus textos y archivos sin cifrar. ¿Descargarla?"))return;const btn=$("exportPlain");btn.disabled=true;try{downloadBackup(await completeBackup());toast("Copia JSON preparada, incluidos los adjuntos.")}catch(e){toast(e.message)}finally{btn.disabled=false}});
+on("exportEncrypted","click",async()=>{if(!requirePersonal())return;const btn=$("exportEncrypted");btn.disabled=true;try{const out=await encryptBackup(await completeBackup(),$("backupPass").value);downloadBackup(out,true);$("backupPass").value="";toast("Copia cifrada preparada, incluidos los adjuntos.")}catch(e){toast(e.message)}finally{btn.disabled=false}});
 let importFile=null;
 on("importFile","change",e=>{importFile=e.target.files[0]||null;$("importName").textContent=importFile?.name||"No hay archivo seleccionado."});
 on("importBtn","click",async()=>{
+ if(!requirePersonal())return;
  if(!importFile){toast("Selecciona una copia JSON.");return}
  if(importFile.size>75000000){toast("Archivo demasiado grande para importar de forma segura en este navegador.");return}
  const btn=$("importBtn");btn.disabled=true;
@@ -243,8 +282,14 @@ on("importBtn","click",async()=>{
   }
  }catch(e){toast(e instanceof SyntaxError?"JSON inválido.":e.message)}finally{btn.disabled=false}
 });
+mountCosmos($("cosmosGallery"),{onReflect:(title,text)=>{if(!formEntry())return;$("entryTitle").value=title;$("entryCategory").value="simbolo";$("entryText").value=text;}});
 updateMotion();updateCounters();renderStep();renderAtlas();showView();
-if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. No lo sobrescribas; recupera una copia si dispones de ella.");
+if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. Se conserva intacto; recupera una copia cuando puedas.");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){
  navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("offlineStatus").textContent="Recursos preparados para acceso local cuando el navegador lo permita."}).catch(()=>{$("offlineStatus").textContent="La caché offline no está disponible en este navegador; conserva una copia."});
 }else $("offlineStatus").textContent="El modo de instalación offline necesita HTTPS o localhost.";
+const hero=document.querySelector('.hero');
+if(hero&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+ hero.addEventListener('pointermove',ev=>{if(state.quiet||prefersReduced.matches)return;const r=hero.getBoundingClientRect();hero.style.setProperty('--mx',((ev.clientX-r.left)/r.width-.5)*8+'px');hero.style.setProperty('--my',((ev.clientY-r.top)/r.height-.5)*8+'px')});
+ hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--mx','0px');hero.style.setProperty('--my','0px')});
+}

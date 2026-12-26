@@ -1,0 +1,65 @@
+[
+  {
+    "file": "ocean-nature.mp3",
+    "name": "Océano · Olas de Whidbey Island",
+    "description": "Grabación real de olas tranquilas, espuma y efervescencia del agua. Recorte y fundido circular de 1,2 s.",
+    "author": "SamsterBirdies",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "duration": 98.8,
+    "bytes": 1384272
+  },
+  {
+    "file": "rain-nature-louder.mp3",
+    "name": "Lluvia · Gotas entre hojas y arbustos",
+    "description": "Grabación real de lluvia sobre vegetación, fundido circular y ajuste suave de volumen.",
+    "author": "SamsterBirdies",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/584272/",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "duration": 48.74,
+    "bytes": 683563
+  },
+  {
+    "file": "wind-nature.mp3",
+    "name": "Viento · Hojas en un bosque",
+    "description": "Grabación de campo de hojas movidas por la brisa, con aves ocasionales. Recorte y fundido circular.",
+    "author": "Cinetony",
+    "source": "https://freesound.org/people/Cinetony/sounds/575380/",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "duration": 83.8,
+    "bytes": 1173986
+  },
+  {
+    "file": "cliffs.webp",
+    "name": "Acantilados cósmicos · NGC 3324",
+    "description": "Región de formación estelar de la nebulosa de Carina captada en infrarrojo cercano (NIRCam) por Webb. Colores representativos del infrarrojo.",
+    "author": "NASA, ESA, CSA, STScI",
+    "source": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+    "license": "Uso libre como dominio público, con crédito; no implica aval",
+    "licenseUrl": "https://www.stsci.edu/copyright",
+    "bytes": 217574
+  },
+  {
+    "file": "pillars.webp",
+    "name": "Pilares de la Creación · M16",
+    "description": "Retrato NIRCam de gas, polvo y estrellas de la nebulosa del Águila, a unos 6500 años luz. Colores representativos del infrarrojo.",
+    "author": "NASA, ESA, CSA, STScI; procesado Joseph DePasquale, Anton Koekemoer, Alyssa Pagan (STScI)",
+    "source": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "license": "Uso libre como dominio público, con crédito; no implica aval",
+    "licenseUrl": "https://www.stsci.edu/copyright",
+    "bytes": 290142
+  },
+  {
+    "file": "tarantula.webp",
+    "name": "Nebulosa de la Tarántula · 30 Doradus",
+    "description": "Región de formación estelar en la Gran Nube de Magallanes, imagen NIRCam de Webb. Colores representativos del infrarrojo.",
+    "author": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
+    "source": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
+    "license": "Uso libre como dominio público, con crédito; no implica aval",
+    "licenseUrl": "https://www.stsci.edu/copyright",
+    "bytes": 193784
+  }
+]
