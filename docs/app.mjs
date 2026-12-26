@@ -1,5 +1,5 @@
 import {mountLibrary,appendOfflineLibrary} from './library.mjs?v=1.4.0';
-import {mountBackgroundMusic} from './background-music.mjs?v=1.4.0';
+import {mountBackgroundMusic} from './background-music.mjs?v=1.4.1';
 import {mountPlasmas} from './plasma.mjs?v=1.4.0';
 import {mountBowls} from './bowls.mjs?v=1.4.0';
 import {mountVault} from './vault.mjs?v=1.4.0';

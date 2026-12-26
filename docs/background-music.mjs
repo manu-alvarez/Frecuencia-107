@@ -5,12 +5,13 @@ export function mountBackgroundMusic({toggle,play,slider,player,status,chooser,f
  const AudioCtx=window.AudioContext||window.webkitAudioContext, storageKey='frecuencia107.music.volume';
  let saved=.26;try{const v=localStorage.getItem(storageKey);if(v!==null&&Number.isFinite(+v)&&+v>=0&&+v<=1)saved=+v}catch{}
  slider.value=String(saved);
+ player.loop=true;
  let ctx=null,gain=null,source=null,graphUnavailable=false,objectURL=null,activeTrack=null,catalog=[],catalogLoaded=false,generation=0,loading=false,autoPending=false;
  function setLevel(){const v=Number(slider.value);if(gain&&ctx){gain.gain.setTargetAtTime(v,ctx.currentTime,.065);player.volume=1}else{try{player.volume=v}catch{}}try{localStorage.setItem(storageKey,String(v))}catch{}}
  function prepareGraph(){if(!AudioCtx||graphUnavailable)return;try{if(!ctx){ctx=new AudioCtx();gain=ctx.createGain();gain.gain.value=Number(slider.value);gain.connect(ctx.destination);source=ctx.createMediaElementSource(player);source.connect(gain);player.volume=1;}if(ctx.state!=='running')ctx.resume().catch(()=>{status.textContent='Pulsa el botón para reactivar el sonido.'})}catch{graphUnavailable=true;if(!source){try{ctx?.close()}catch{}ctx=null;gain=null;}setLevel()}}
  function update(label){const active=!!activeTrack&&!player.paused;toggle.setAttribute('aria-pressed',String(active));toggle.classList.toggle('music-active',active);toggle.title=active?'Pausar música de fondo':'Activar música de fondo';play.textContent=active?'Pausar música':loading?'Preparando audio…':'Escuchar mi música';play.disabled=loading;trackLabel.textContent=activeTrack?.label||'Tu música personal';player.hidden=!activeTrack;if(label)status.textContent=label}
  function release(){player.pause();player.removeAttribute('src');player.load();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;activeTrack=null;}
- function install(blob,kind,label,id=null){release();objectURL=URL.createObjectURL(blob);activeTrack={kind,label,id};player.src=objectURL;setLevel();update('Preparada: '+label+'. Toca ♫ o Escuchar para reproducirla.')}
+ function install(blob,kind,label,id=null){release();objectURL=URL.createObjectURL(blob);activeTrack={kind,label,id};player.src=objectURL;player.loop=true;setLevel();update('Preparada: '+label+'. Toca ♫ o Escuchar para reproducirla.')}
  function start(){if(!activeTrack){onNeedSource?.();update(loading?'Preparando tu audio.':'Abre tu bóveda o elige un archivo de tu dispositivo.');return}prepareGraph();setLevel();try{const task=player.play();task?.catch(()=>update('Pulsa Escuchar mi música o ▶ en el reproductor.'))}catch{update('No se pudo iniciar el audio. Prueba los controles del reproductor.')}}
  function action(){autoPending=false;if(player.paused)start();else player.pause()}
  // iOS may deny async autoplay; start on the next genuine in-app gesture.
@@ -18,7 +19,7 @@ export function mountBackgroundMusic({toggle,play,slider,player,status,chooser,f
  document.addEventListener('pointerup',e=>{if(autoPending&&e.target!==toggle&&!toggle.contains(e.target)&&e.target!==play&&!play.contains(e.target)&&e.target!==player)attemptAuto()});
  toggle.addEventListener('click',action);play.addEventListener('click',action);slider.addEventListener('input',setLevel);
  player.addEventListener('play',()=>{prepareGraph();setLevel();update()});
- player.addEventListener('playing',()=>update('Reproduciendo '+(activeTrack?.label||'tu música')+'.'));
+ player.addEventListener('playing',()=>update('Reproduciendo en bucle.'));
  player.addEventListener('pause',()=>{if(activeTrack)update('Música en pausa. Puedes retomarla en cualquier espacio.')});
  player.addEventListener('error',()=>{if(activeTrack)update('No se pudo reproducir este archivo de audio.')});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!player.paused)player.pause()});
