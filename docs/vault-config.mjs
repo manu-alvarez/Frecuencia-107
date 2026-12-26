@@ -1,3 +1,3 @@
-// Set your own private HTTPS origin in Custodia. No personal server is embedded.
-export const VAULT_ENDPOINT = '';
-export const VAULT_ENDPOINT_EDITABLE = true;
+// Canonical public HTTPS service; private content requires the owner's real vault session.
+export const VAULT_ENDPOINT = 'https://frecuencia107-drive-vault.manuelalvarezdianez.workers.dev';
+export const VAULT_ENDPOINT_EDITABLE = false;

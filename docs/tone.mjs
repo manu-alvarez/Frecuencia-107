@@ -1,4 +1,4 @@
-import {toneParts} from './galaxy-core.mjs?v=1.3.4';
+import {toneParts} from './galaxy-core.mjs?v=1.4.0';
 export function toneGlyph(tone){
  const parts=toneParts(tone),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 32 24');svg.classList.add('tone-glyph');

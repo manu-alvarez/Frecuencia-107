@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {pbkdf2Sync} from 'node:crypto';
 import { backup, encryptBackup, decryptBackup, newEntry, to64 } from '../docs/core.mjs';
-import { authSalt, deriveVaultToken, sha256, createVaultApi, validateHead, mergeVaultSnapshots, rawSnapshot, createVaultCache, validateVaultOrigin } from '../docs/vault.mjs';
+import { authSalt, deriveVaultToken, sha256, createVaultApi, validateHead, mergeVaultSnapshots, rawSnapshot, createVaultCache, validateVaultOrigin, initialVaultSnapshot } from '../docs/vault.mjs';
 const endpoint='https://vault.example.invalid/v1';
 const phrase='Una frase inventada exclusivamente para QA';
 const sample=backup([newEntry({title:'Estrella de prueba',text:'Hola QA',category:'recuerdo',date:'2026-12-26'})],'ancla QA',[],'2015-07-19');
@@ -82,3 +82,5 @@ test('pistas privadas: catálogo y audio solo con bearer, validar bytes y MIME',
  await assert.rejects(api.readPersonalAudio(token,{...track,bytes:5}),/incompleto/);
  assert.equal(calls.length,3);
 });
+
+test('una fecha privada válida solo se aplica a una bóveda vacía sin perfil previo',()=>{const h=validateHead({revision:0,current:null,previous:null,defaultProfileBirth:'2000-01-02'});assert.equal(h.defaultProfileBirth,'2000-01-02');const snap={format:'frecuencia107',version:2,entries:[],anchor:'',files:[]};assert.equal(initialVaultSnapshot(snap,h).profileBirth,'2000-01-02');assert.equal(initialVaultSnapshot({...snap,profileBirth:'2001-01-03'},h).profileBirth,'2001-01-03');assert.equal(initialVaultSnapshot(snap,{revision:1,defaultProfileBirth:'2000-01-02'}).profileBirth,undefined);assert.equal(validateHead({revision:0,current:null,previous:null,defaultProfileBirth:'2000-02-31'}).defaultProfileBirth,undefined)});
