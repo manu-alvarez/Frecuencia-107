@@ -1,4 +1,4 @@
-import {attachmentKey,to64,from64} from "./core.mjs?v=1.3.1";
+import {attachmentKey,to64,from64} from "./core.mjs?v=1.3.2";
 const DB="frecuencia107-media",STORE="attachments";
 let database, volatile=false;
 const memory=new Map();

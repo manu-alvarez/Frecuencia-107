@@ -1,4 +1,4 @@
-import {moonDate} from './galaxy-core.mjs?v=1.3.1';
+import {moonDate} from './galaxy-core.mjs?v=1.3.2';
 export const PLASMAS=Object.freeze([
  {name:'Dali',color:'#f9d879',colorName:'amarillo',chakra:'Corona · Sahasrāra',chakraColor:'#c8a9ff',position:'corona',petals:1000,mantra:'OM',action:'Enfocar',gate:108,archetype:'Dragón · Fuerza Primigenia',question:'¿A qué quiero prestar atención hoy?'},
  {name:'Seli',color:'#f07885',colorName:'rojo',chakra:'Raíz · Mūlādhāra',chakraColor:'#ff6b73',position:'raíz',petals:4,mantra:'HRAM',action:'Fluir',gate:291,archetype:'Mano · Avatar',question:'¿Qué ritmo me sostiene en este momento?'},

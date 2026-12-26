@@ -1,5 +1,5 @@
 const FREQUENCIES=[174,285,396,417,528,639,741,852,963];
-const CACHE='frecuencia107-shell-1.3.1';
+const CACHE='frecuencia107-shell-1.3.2';
 const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const file=hz=>'./assets/bowls/cuenco-'+hz+'.mp3';
 export function mountBowls(root,{onPlay}={}){

@@ -1,5 +1,5 @@
-import {PLASMAS,HEPTADS,MOONS,MUDRAS,plasmaFor} from './plasma-core.mjs?v=1.3.1';
-import {localISO} from './core.mjs?v=1.3.1';
+import {PLASMAS,HEPTADS,MOONS,MUDRAS,plasmaFor} from './plasma-core.mjs?v=1.3.2';
+import {localISO} from './core.mjs?v=1.3.2';
 const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const make=(tag,cls,...children)=>{const e=n(tag,cls);e.append(...children);return e};
 const button=(text,action,cls='button ghost small')=>{const b=n('button',cls,text);b.type='button';b.addEventListener('click',action);return b};

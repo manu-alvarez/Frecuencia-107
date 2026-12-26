@@ -65,3 +65,20 @@ test('origen manual estricto: permite HTTPS con puerto y ruta dedicada; rechaza 
 });
 
 test('estado de primera activación y versiones posteriores',async()=>{for(const [activated,authVersion] of [[false,0],[true,1],[true,2]]){const api=createVaultApi(endpoint,{fetchImpl:async()=>new Response(JSON.stringify({activated,authVersion,authSalt:activated?authSalt():null,iterations:600000,chunkSize:CK,maxBytes:67108864}),{status:200,headers:{'Content-Type':'application/json'}})});const result=await api.status();assert.equal(result.authVersion,authVersion)}});
+
+test('pistas privadas: catálogo y audio solo con bearer, validar bytes y MIME',async()=>{
+ const token='b'.repeat(64),track={id:'prueba-sonora',title:'Audio de prueba',artist:'QA',durationSeconds:1,bytes:4,mime:'audio/mpeg'};
+ const calls=[];const api=createVaultApi(endpoint,{fetchImpl:async(url,opt)=>{
+   calls.push({url,auth:opt.headers.Authorization,cache:opt.cache});
+   assert.equal(opt.headers.Authorization,'Bearer '+token);
+   assert.equal(opt.cache,'no-store');
+   if(url.endsWith('/personal-audio'))return new Response(JSON.stringify({tracks:[track]}),{status:200,headers:{'Content-Type':'application/json'}});
+   if(url.endsWith('/personal-audio/prueba-sonora'))return new Response(new Uint8Array([0,1,2,3]),{status:200,headers:{'Content-Type':'audio/mpeg'}});
+   return new Response(null,{status:404});
+ }});
+ assert.deepEqual(await api.listPersonalAudio(token),[track]);
+ assert.equal((await api.readPersonalAudio(token,track)).size,4);
+ await assert.rejects(api.readPersonalAudio(token,{...track,id:'../secret'}));
+ await assert.rejects(api.readPersonalAudio(token,{...track,bytes:5}),/incompleto/);
+ assert.equal(calls.length,3);
+});

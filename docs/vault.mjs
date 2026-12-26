@@ -1,4 +1,4 @@
-import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.3.1';
+import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.3.2';
 
 // Browser-side encrypted vault. The server sees a derived bearer, ciphertext,
 // hashes and revision metadata; never receives the phrase or snapshot plaintext.
@@ -54,6 +54,8 @@ export function createVaultApi(endpoint,{fetchImpl=globalThis.fetch,signal}={}){
  async function readJSON(path,options){const res=await request(path,options);try{return await res.json()}catch{throw Error('Respuesta inesperada del servidor de custodia.')}}
  const head=async token=>validateHead(await readJSON('/head',{token}),limits.maxBytes,limits.chunkSize);
  return {
+  async listPersonalAudio(token){const x=await readJSON('/personal-audio',{token});if(!x||!Array.isArray(x.tracks))throw Error('Biblioteca personal inválida.');return x.tracks.map(t=>{if(!t||typeof t.id!=='string'||!/^[a-z0-9-]{1,80}$/.test(t.id)||typeof t.title!=='string'||typeof t.artist!=='string'||!Number.isSafeInteger(t.bytes)||t.bytes<1||t.mime!=='audio/mpeg')throw Error('Pista personal inválida.');return {id:t.id,title:t.title,artist:t.artist,durationSeconds:t.durationSeconds,bytes:t.bytes,mime:t.mime}});},
+  async readPersonalAudio(token,track){if(!track||!/^[a-z0-9-]{1,80}$/.test(track.id)||!Number.isSafeInteger(track.bytes)||track.bytes<1||track.mime!=='audio/mpeg')throw Error('Pista personal inválida.');const response=await request('/personal-audio/'+track.id,{token});if(!(response.headers.get('Content-Type')||'').toLowerCase().startsWith('audio/mpeg'))throw Error('El archivo privado no es audio compatible.');const blob=await response.blob();if(blob.size!==track.bytes)throw Error('Archivo personal incompleto.');return blob;},
   async status(){const x=await readJSON('/status');if(!x||typeof x.activated!=='boolean'||x.iterations!==AUTH_ITERATIONS||!integer(x.authVersion,x.activated?1:0,x.activated?Number.MAX_SAFE_INTEGER:0)||x.chunkSize!==CHUNK_BYTES||x.maxBytes!==MAX_BYTES||(x.activated?!saltPattern.test(x.authSalt):x.authSalt!==null))throw Error('Configuración de custodia no compatible.');limits={maxBytes:x.maxBytes,chunkSize:x.chunkSize};return x;},
   async activate(activationCode,salt,token){if(!codePattern.test(activationCode)||!saltPattern.test(salt)||!hexPattern.test(token))throw Error('Código de activación o frase inválidos.');const x=await readJSON('/activate',{method:'POST',...json({activationCode,authSalt:salt,authToken:token})});if(x?.ok!==true)throw Error('No se confirmó la activación.');},
   head,
@@ -211,5 +213,5 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
  const pageHide=e=>{if(e.persisted){const wasActive=active;offlineDialog?.close();resetSession();if(wasActive)void onLock?.();renderForm();setStatus('Bóveda bloqueada al salir de esta página.')}};
  window.addEventListener('beforeunload',beforeUnload);window.addEventListener('pagehide',pageHide);
  root.classList.add('panel','vault-panel');root.replaceChildren(title,intro,stateLine,cacheLine,form,direct,actions,warning);renderForm();
- return {notifyChange,isUnlocked:()=>active,lock:()=>run(()=>closeSession()),syncNow:()=>run(async()=>{suspended=false;await sync()}),refresh:()=>run(refresh),destroy(){destroyed=true;window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('pagehide',pageHide);offlineDialog?.close();cache?.close();const wasActive=active;resetSession();if(wasActive)void onLock?.();root.replaceChildren();}};
+ return {notifyChange,isUnlocked:()=>active,listPersonalAudio:()=>{if(!active||!token)throw Error('Bóveda cerrada.');return api.listPersonalAudio(token)},readPersonalAudio:track=>{if(!active||!token)throw Error('Bóveda cerrada.');return api.readPersonalAudio(token,track)},lock:()=>run(()=>closeSession()),syncNow:()=>run(async()=>{suspended=false;await sync()}),refresh:()=>run(refresh),destroy(){destroyed=true;window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('pagehide',pageHide);offlineDialog?.close();cache?.close();const wasActive=active;resetSession();if(wasActive)void onLock?.();root.replaceChildren();}};
 }
