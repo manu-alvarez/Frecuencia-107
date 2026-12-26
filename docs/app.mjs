@@ -1,17 +1,19 @@
-import {mountVault} from './vault.mjs?v=1.2.0';
-import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.2.0';
-import {mountCosmos} from './cosmos.mjs?v=1.2.0';
-import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.2.0';
-import {toneGlyph} from './tone.mjs?v=1.2.0';
-import {mountGalaxy} from "./galaxy.mjs?v=1.2.0";
-import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.2.0";
-import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.2.0";
+import {mountPlasmas} from './plasma.mjs?v=1.3.0';
+import {mountBowls} from './bowls.mjs?v=1.3.0';
+import {mountVault} from './vault.mjs?v=1.3.0';
+import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.3.0';
+import {mountCosmos} from './cosmos.mjs?v=1.3.0';
+import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.3.0';
+import {toneGlyph} from './tone.mjs?v=1.3.0';
+import {mountGalaxy} from "./galaxy.mjs?v=1.3.0";
+import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.3.0";
+import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.3.0";
 const $=id=>document.getElementById(id);
 const $$=sel=>[...document.querySelectorAll(sel)];
 const on=(id,event,fn)=>$(id).addEventListener(event,fn);
 const node=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
 const key="frecuencia107.v1",qkey="frecuencia107.effects.quiet";
-let state={entries:[],anchor:"",quiet:false},legacyState={entries:[],anchor:"",quiet:false},legacyBirth='',vaultSession=false,vault=null,hadStorageError=false;
+let state={entries:[],anchor:"",quiet:false},legacyState={entries:[],anchor:"",quiet:false},legacyBirth='',vaultSession=false,vault=null,hadStorageError=false,bowlControl=null,plasmaControl=null;
 try{const raw=localStorage.getItem(key);if(raw){const stored=JSON.parse(raw);legacyState={...validateBackup({...stored,format:"frecuencia107",version:2},{metadataOnly:true}),quiet:!!stored.quiet}}legacyBirth=localStorage.getItem('frecuencia107.profile.v1')||$('galaxyRoot').dataset.birth||'';state.quiet=localStorage.getItem(qkey)==='true'||legacyState.quiet}catch(e){hadStorageError=true;console.warn("Local data could not be opened",e)}
 function requirePersonal(){if(vaultSession)return true;go('custodia');toast('Abre tu bóveda para guardar recuerdos y archivos. Los ciclos y el refugio siguen abiertos.');return false}
 function persist(next){if(!requirePersonal())return false;state=next;vault?.notifyChange();return true}
@@ -27,10 +29,10 @@ function showView(){
  $$("[data-view]").forEach(el=>{el.hidden=el.dataset.view!==active});
  $$("[data-nav]").forEach(el=>{const selected=el.dataset.nav===active;el.classList.toggle("active",selected);if(selected)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
  if(active==="atlas") renderAtlas();
- if(active==="sincronario") galaxy?.refresh();
+ if(active==="sincronario"){galaxy?.refresh();plasmaControl?.refresh()}
  if(active==="custodia"){$("anchorText").value=state.anchor;updateCounters()}
  if(active==="frecuencia"&&!drawReady)resetCanvas();
- if(active!=="frecuencia") {stopSound();pauseBreathing();$("musicPlayer").pause();stopSpeech()}
+ if(active!=="frecuencia") {stopSound();bowlControl?.stop();pauseBreathing();$("musicPlayer").pause();stopSpeech()}
  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",showView);
@@ -157,6 +159,7 @@ const ambient=$("ambientPlayer"),soundNames={ocean:"Océano · olas de Whidbey I
 let noisemode="",soundGeneration=0;
 function soundState(label){$("soundStatus").textContent=label;$("soundVisual").classList.toggle("playing",!ambient.paused&&!!noisemode);$$("[data-sound]").forEach(b=>{const active=b.dataset.sound===noisemode&&!ambient.paused;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
 function startSound(mode){
+ bowlControl?.stop();$("musicPlayer").pause();
  const generation=++soundGeneration;noisemode=mode;ambient.pause();ambient.src=new URL(`./assets/sound/${mode}.mp3`,location.href).href;ambient.hidden=false;ambient.volume=Number($("soundVolume").value);soundState("Preparando "+soundNames[mode]+"…");
  // Call play directly within click handler, before any async task consumes Safari user activation.
  try{const playing=ambient.play();playing?.catch(()=>{if(generation===soundGeneration)soundState("El navegador no ha iniciado el sonido. Pulsa ▶ en el reproductor.")})}catch{soundState("Pulsa ▶ en el reproductor para intentar iniciar el sonido.")}
@@ -170,8 +173,8 @@ $$("[data-sound]").forEach(b=>b.addEventListener("click",()=>{if(noisemode===b.d
 on("soundStop","click",stopSound);on("soundVolume","input",()=>{ambient.volume=Number($("soundVolume").value)});
 let musicUrl=null;
 function clearMusic(){const a=$("musicPlayer");a.pause();a.removeAttribute("src");a.load();if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=null;a.hidden=true;$("musicName").textContent="Ningún archivo seleccionado.";$("clearMusic").hidden=true;$("musicFile").value=""}
-on("musicFile","change",e=>{const file=e.target.files[0];if(!file)return;const a=$("musicPlayer");a.pause();if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);a.src=musicUrl;a.hidden=false;$("musicName").textContent=file.name+" · Pulsa ▶ para escuchar.";$("clearMusic").hidden=false});on("clearMusic","click",clearMusic);on("musicPlayer","error",()=>toast("No se ha podido reproducir este archivo de audio."));on("musicPlayer","playing",()=>{const f=$("musicFile").files[0];$("musicName").textContent=(f?.name||"Archivo local")+" · Reproduciendo"});on("musicPlayer","pause",()=>{const f=$("musicFile").files[0];if(f)$("musicName").textContent=f.name+" · En pausa."});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSound();pauseBreathing();$("musicPlayer").pause();stopSpeech()}});
+on("musicFile","change",e=>{const file=e.target.files[0];if(!file)return;const a=$("musicPlayer");a.pause();if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);a.src=musicUrl;a.hidden=false;$("musicName").textContent=file.name+" · Pulsa ▶ para escuchar.";$("clearMusic").hidden=false});on("clearMusic","click",clearMusic);on("musicPlayer","error",()=>toast("No se ha podido reproducir este archivo de audio."));on("musicPlayer","playing",()=>{stopSound();bowlControl?.stop();const f=$("musicFile").files[0];$("musicName").textContent=(f?.name||"Archivo local")+" · Reproduciendo"});on("musicPlayer","pause",()=>{const f=$("musicFile").files[0];if(f)$("musicName").textContent=f.name+" · En pausa."});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSound();bowlControl?.stop();pauseBreathing();$("musicPlayer").pause();stopSpeech()}});
 // Radial mandala drawing
 const canvas=$("mandalaCanvas"),dc=canvas.getContext("2d");let drawReady=false,strokes=[],currentStroke=null;
 function resetCanvas(){const size=600;dc.fillStyle="#060d20";dc.fillRect(0,0,size,size);const glow=dc.createRadialGradient(300,300,0,300,300,300);glow.addColorStop(0,"#193454");glow.addColorStop(1,"#040b1e");dc.fillStyle=glow;dc.fillRect(0,0,size,size);dc.save();dc.translate(300,300);dc.strokeStyle="#749dc02d";dc.lineWidth=1;for(let r=50;r<300;r+=50){dc.beginPath();dc.arc(0,0,r,0,Math.PI*2);dc.stroke()}for(let i=0;i<12;i++){dc.beginPath();dc.moveTo(0,0);dc.lineTo(Math.cos(i*Math.PI/6)*300,Math.sin(i*Math.PI/6)*300);dc.stroke()}dc.restore();drawReady=true}
@@ -283,6 +286,11 @@ on("importBtn","click",async()=>{
  }catch(e){toast(e instanceof SyntaxError?"JSON inválido.":e.message)}finally{btn.disabled=false}
 });
 mountCosmos($("cosmosGallery"),{onReflect:(title,text)=>{if(!formEntry())return;$("entryTitle").value=title;$("entryCategory").value="simbolo";$("entryText").value=text;}});
+plasmaControl=mountPlasmas($("plasmaRoot"),{getBirth:()=>galaxy?.profile()||(vaultSession?legacyBirth:''),onReflect:(title,text)=>{if(!formEntry())return;$( "entryTitle").value=title;$("entryCategory").value="simbolo";$("entryText").value=text}});
+bowlControl=mountBowls($("bowlRoot"),{onPlay:()=>{stopSound();$("musicPlayer").pause()}});
+const plasmaNav=()=>{go('sincronario');setTimeout(()=>{$('plasmaRoot').scrollIntoView({block:'start',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'})},80)};
+on('explorePlasma','click',plasmaNav);
+const refreshPlasma=()=>plasmaControl?.refresh();window.addEventListener('focus',refreshPlasma);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlasma()});setInterval(refreshPlasma,60000);
 updateMotion();updateCounters();renderStep();renderAtlas();showView();
 if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. Se conserva intacto; recupera una copia cuando puedas.");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){

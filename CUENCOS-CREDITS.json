@@ -1,0 +1,98 @@
+{
+  "title": "Cuencos de cristal · tonos aislados originales",
+  "description": "Síntesis modal original inspirada en cuencos de cuarzo: frecuencia fundamental aislada, halos inarmónicos suaves, mazo inicial y segundo toque discreto, resonancia sostenida y fundido final. No es una grabación de un cuenco físico, ni reproduce pistas externas, ni tiene beneficios terapéuticos demostrados.",
+  "license": "Recursos originales de Frecuencia 107; sin muestras de terceros.",
+  "verification": "Pico espectral principal del MP3 decodificado, ventana Hann de 12 s y estimación parabólica del bin; frecuencias expresadas en Hz, no efectos de salud.",
+  "tracks": [
+    {
+      "frequencyHz": 174,
+      "filename": "cuenco-174.mp3",
+      "measuredHz": 174.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -12.196,
+      "rmsDbFS": -20.446,
+      "sha256": "912e83e49a9e962a79ccd0a33ee4ec3c9256937b994a3816cbf6e1aabc90e688"
+    },
+    {
+      "frequencyHz": 285,
+      "filename": "cuenco-285.mp3",
+      "measuredHz": 285.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -12.392,
+      "rmsDbFS": -20.446,
+      "sha256": "392cde56ccd81e272c44e6b402ffba0a651f989be60c6f0c41a8af5e0b16ec0c"
+    },
+    {
+      "frequencyHz": 396,
+      "filename": "cuenco-396.mp3",
+      "measuredHz": 396.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -12.193,
+      "rmsDbFS": -20.446,
+      "sha256": "5bf30af699ff4e2b20c703a9d604dc6cb6e1f97dd42ec35a63eecfb01dd11457"
+    },
+    {
+      "frequencyHz": 417,
+      "filename": "cuenco-417.mp3",
+      "measuredHz": 417.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -12.196,
+      "rmsDbFS": -20.446,
+      "sha256": "389832e45212b559f8eb238824267f2b43168ab55b57e88cf4bd719585074435"
+    },
+    {
+      "frequencyHz": 528,
+      "filename": "cuenco-528.mp3",
+      "measuredHz": 528.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -12.387,
+      "rmsDbFS": -20.446,
+      "sha256": "2d476454f8ce8fe4b4dfdf8a09a1c4433bb65107c46e73b545173cbcf2bb8230"
+    },
+    {
+      "frequencyHz": 639,
+      "filename": "cuenco-639.mp3",
+      "measuredHz": 639.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -13.825,
+      "rmsDbFS": -21.724,
+      "sha256": "bcd7cec76bf4f9776f96ff30c3b15942765e328c244cdffe2ff6c0449f443456"
+    },
+    {
+      "frequencyHz": 741,
+      "filename": "cuenco-741.mp3",
+      "measuredHz": 741.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -13.902,
+      "rmsDbFS": -21.724,
+      "sha256": "10131c41325647c73f668aa00eb8327f18530e55016c7e2bd61fe9a3f9c0db70"
+    },
+    {
+      "frequencyHz": 852,
+      "filename": "cuenco-852.mp3",
+      "measuredHz": 852.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -13.823,
+      "rmsDbFS": -21.724,
+      "sha256": "a7a373b50e2da4dd32e413ef16ea737b9830d5b62c9da9d27da4bfd1348dc5a6"
+    },
+    {
+      "frequencyHz": 963,
+      "filename": "cuenco-963.mp3",
+      "measuredHz": 963.0,
+      "durationSeconds": 45.0351,
+      "bytes": 630974,
+      "peakDbFS": -13.948,
+      "rmsDbFS": -21.724,
+      "sha256": "2fed81d0f702564a09e21515388af8de813921b2937a9f9337b06c9e9fbe6e5b"
+    }
+  ]
+}

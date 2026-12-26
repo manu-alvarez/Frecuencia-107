@@ -1,4 +1,4 @@
-import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.2.0';
+import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.3.0';
 
 // Browser-side encrypted vault. The server sees a derived bearer, ciphertext,
 // hashes and revision metadata; never receives the phrase or snapshot plaintext.
@@ -54,7 +54,7 @@ export function createVaultApi(endpoint,{fetchImpl=globalThis.fetch,signal}={}){
  async function readJSON(path,options){const res=await request(path,options);try{return await res.json()}catch{throw Error('Respuesta inesperada del servidor de custodia.')}}
  const head=async token=>validateHead(await readJSON('/head',{token}),limits.maxBytes,limits.chunkSize);
  return {
-  async status(){const x=await readJSON('/status');if(!x||typeof x.activated!=='boolean'||x.iterations!==AUTH_ITERATIONS||x.authVersion!==1||x.chunkSize!==CHUNK_BYTES||x.maxBytes!==MAX_BYTES||(x.activated?!saltPattern.test(x.authSalt):x.authSalt!==null))throw Error('Configuración de custodia no compatible.');limits={maxBytes:x.maxBytes,chunkSize:x.chunkSize};return x;},
+  async status(){const x=await readJSON('/status');if(!x||typeof x.activated!=='boolean'||x.iterations!==AUTH_ITERATIONS||!integer(x.authVersion,x.activated?1:0,x.activated?Number.MAX_SAFE_INTEGER:0)||x.chunkSize!==CHUNK_BYTES||x.maxBytes!==MAX_BYTES||(x.activated?!saltPattern.test(x.authSalt):x.authSalt!==null))throw Error('Configuración de custodia no compatible.');limits={maxBytes:x.maxBytes,chunkSize:x.chunkSize};return x;},
   async activate(activationCode,salt,token){if(!codePattern.test(activationCode)||!saltPattern.test(salt)||!hexPattern.test(token))throw Error('Código de activación o frase inválidos.');const x=await readJSON('/activate',{method:'POST',...json({activationCode,authSalt:salt,authToken:token})});if(x?.ok!==true)throw Error('No se confirmó la activación.');},
   head,
   async readEnvelope(token,snapshot){const d=descriptor(snapshot,snapshot.revision,limits.maxBytes,limits.chunkSize);const chunks=[];
@@ -131,6 +131,7 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
  const title=make('h2','', 'Bóveda de custodia');const intro=make('p','muted','Guarda tu universo cifrado entre dispositivos. La clave y la sesión viven solo en esta pestaña. No se envían textos ni archivos sin cifrar.');
  const stateLine=make('p','vault-status',statusText);stateLine.setAttribute('role','status');stateLine.setAttribute('aria-live','polite');
  const cacheLine=make('p','muted fineprint','La última revisión verificada se conserva cifrada en este navegador si hay espacio.');cacheLine.setAttribute('role','status');
+ const direct=make('div','vault-direct');
  const form=make('form','vault-form'),actions=make('div','wrap-actions vault-actions'),warning=make('p','muted fineprint','La bóveda no es una copia automática del almacenamiento local anterior. No cierres la pestaña con cambios sin sincronizar: guarda una copia cifrada si no hay conexión. Si olvidas tu frase, no podremos recuperar su contenido.');
  const btn=(label,fn,cls='button ghost small')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',()=>void fn());return b};
  const field=(label,type,autocomplete)=>{const w=make('label','vault-field'),p=make('span','',label),i=make('input','');i.type=type;if(autocomplete)i.autocomplete=autocomplete;i.required=true;w.append(p,i);return [w,i]};
@@ -178,7 +179,7 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
   function selectEndpoint(value){if(active||stage!=='closed'||busy)return;if(value&&!window.confirm('¿Confirmas que esta dirección HTTPS pertenece a tu propio Mac? '+value))return;resetSession();cache?.close();currentEndpoint=value;configured=!!value;cache=configured?createVaultCache(value):null;try{if(value)localStorage.setItem(endpointKey,value);else localStorage.removeItem(endpointKey)}catch{setStatus('No se pudo recordar la dirección; se usará solo en esta pestaña.')}cacheLine.textContent='La última revisión verificada se conserva cifrada en este navegador si hay espacio.';renderForm();if(value)setStatus('Dirección configurada. Elige conectar cuando tu Mac esté encendido.');else setStatus('Dirección olvidada. No se borran las revisiones cifradas anteriores.');}
   const save=btn('Guardar dirección',()=>{try{selectEndpoint(validateVaultOrigin(input.value));}catch(e){setStatus(e.message||'La dirección no es válida.')}});box.append(summary,label,hint,save,btn('Olvidar dirección',()=>selectEndpoint('')));form.append(box);if(!configured)box.open=true;
  }
- function renderForm(){form.replaceChildren();if(!configured){form.append(make('p','vault-pending','Sincronización pendiente de configurar el Mac. Las copias cifradas locales siguen disponibles.'));endpointForm();renderActions();return;}
+ function renderForm(){direct.replaceChildren();if(configured&&currentEndpoint&&new URL(currentEndpoint).origin!==location.origin){const a=make('a','button ghost small','Abrir bóveda directamente en mi Mac');a.href=new URL('/#custodia',currentEndpoint).href;direct.append(a,make('p','muted fineprint','Si Safari bloquea la conexión de esta página a tu red privada, utiliza este acceso directo. Es la misma bóveda.'));}form.replaceChildren();if(!configured){form.append(make('p','vault-pending','Sincronización pendiente de configurar el Mac. Las copias cifradas locales siguen disponibles.'));endpointForm();renderActions();return;}
   if(stage==='closed'){form.append(btn('Conectar con mi bóveda',()=>run(begin),'button primary'),btn('Recuperar copia del dispositivo',()=>run(recoverCache)),btn('Leer copia sin conexión',()=>run(readCache)));endpointForm();}
   else if(stage==='login'||stage==='activate'){
    const activation=stage==='activate';let code,again,mergeInput;
@@ -209,6 +210,6 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
  const beforeUnload=e=>{if(active&&dirty){e.preventDefault();e.returnValue='';}};
  const pageHide=e=>{if(e.persisted){const wasActive=active;offlineDialog?.close();resetSession();if(wasActive)void onLock?.();renderForm();setStatus('Bóveda bloqueada al salir de esta página.')}};
  window.addEventListener('beforeunload',beforeUnload);window.addEventListener('pagehide',pageHide);
- root.classList.add('panel','vault-panel');root.replaceChildren(title,intro,stateLine,cacheLine,form,actions,warning);renderForm();
+ root.classList.add('panel','vault-panel');root.replaceChildren(title,intro,stateLine,cacheLine,form,direct,actions,warning);renderForm();
  return {notifyChange,isUnlocked:()=>active,lock:()=>run(()=>closeSession()),syncNow:()=>run(async()=>{suspended=false;await sync()}),refresh:()=>run(refresh),destroy(){destroyed=true;window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('pagehide',pageHide);offlineDialog?.close();cache?.close();const wasActive=active;resetSession();if(wasActive)void onLock?.();root.replaceChildren();}};
 }

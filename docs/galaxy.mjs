@@ -1,6 +1,6 @@
-import {kinInfo,kinNumber,localISO,parseDate,SEALS,TONES} from './core.mjs?v=1.2.0';
-import {oracle,psiFor,moonDate,nextReturn,personalYear,birthWave,digitRoot,CASTLES,GAP,ARCHETYPES} from './galaxy-core.mjs?v=1.2.0';
-import {toneGlyph} from './tone.mjs?v=1.2.0';
+import {kinInfo,kinNumber,localISO,parseDate,SEALS,TONES} from './core.mjs?v=1.3.0';
+import {oracle,psiFor,moonDate,nextReturn,personalYear,birthWave,digitRoot,CASTLES,GAP,ARCHETYPES} from './galaxy-core.mjs?v=1.3.0';
+import {toneGlyph} from './tone.mjs?v=1.3.0';
 const roles={guia:['Guía','Dirección','Arriba'],antipoda:['Antípoda','Desafío','Izquierda'],destino:['Destino','Centro','Centro'],analogo:['Análogo','Apoyo','Derecha'],oculto:['Oculto','Complemento','Abajo']};
 const kin107Text={destino:'La mano convierte lo aprendido en algo que existe. ¿Qué puedes cuidar, terminar o crear hoy, aunque sea pequeño?',guia:'Recupera la curiosidad, el juego y la posibilidad de experimentar sin que todo tenga que salir bien.',analogo:'Tu libertad empieza por reconocer qué eliges tú y qué aceptas por costumbre. ¿Qué decisión respeta tus propios valores?',antipoda:'Si te pierde el ruido, vuelve a lo concreto: dónde estás, qué necesitas y cuál es el próximo paso posible. No toda coincidencia requiere una respuesta.',oculto:'Deja espacio para escuchar antes de actuar. ¿Qué aparece cuando no intentas resolverlo todo?'};
 const color={Rojo:'#ef777e',Roja:'#ef777e',Blanco:'#dce8f8',Blanca:'#dce8f8',Azul:'#73ddff',Amarillo:'#f6d184',Amarilla:'#f6d184'};

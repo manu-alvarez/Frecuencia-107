@@ -12,7 +12,7 @@ function makeMock({corrupt=false}={}){
  const reply=(status,x)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json'}});
  return {calls,saved,staging,get state(){return state},set corrupt(v){badChunk=v},fetch:async (url,options)=>{
   const path=new URL(url).pathname.replace('/v1',''),method=options.method,token=options.headers.Authorization?.slice(7);calls.push({path,method,body:options.body,token});assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');
-  const body=()=>JSON.parse(options.body);if(path==='/status')return reply(200,{activated:!!auth,authSalt:salt,iterations:600000,authVersion:1,chunkSize:CK,maxBytes:67108864});
+  const body=()=>JSON.parse(options.body);if(path==='/status')return reply(200,{activated:!!auth,authSalt:salt,iterations:600000,authVersion:auth?1:0,chunkSize:CK,maxBytes:67108864});
   if(path==='/activate'){if(auth)return reply(409,{});const b=body();salt=b.authSalt;auth=b.authToken;return reply(200,{ok:true});}
   if(!auth||auth!==token)return reply(401,{});
   if(path==='/head')return reply(200,state);
@@ -62,3 +62,5 @@ test('la copia en dispositivo solo guarda revisión y sobre AES-GCM; conserva la
 test('origen manual estricto: permite HTTPS con puerto y rechaza rutas, credenciales y parámetros',()=>{
  assert.equal(validateVaultOrigin('https://mi-mac.example.invalid:18491/'),'https://mi-mac.example.invalid:18491');for(const url of ['http://example.invalid','https://example.invalid/v1','https://example.invalid?a=1','https://user:pass@example.invalid','https://example.invalid/#hash','https://example.invalid/../','https://example.invalid/security'])assert.throws(()=>validateVaultOrigin(url));
 });
+
+test('estado de primera activación y versiones posteriores',async()=>{for(const [activated,authVersion] of [[false,0],[true,1],[true,2]]){const api=createVaultApi(endpoint,{fetchImpl:async()=>new Response(JSON.stringify({activated,authVersion,authSalt:activated?authSalt():null,iterations:600000,chunkSize:CK,maxBytes:67108864}),{status:200,headers:{'Content-Type':'application/json'}})});const result=await api.status();assert.equal(result.authVersion,authVersion)}});

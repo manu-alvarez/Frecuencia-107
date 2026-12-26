@@ -1,4 +1,4 @@
-# La Frecuencia 107 · v1.2.0
+# La Frecuencia 107 · v1.3.0
 **Tu Brújula para este Atlas del Universo.**
 
 PWA en castellano, sin generación de IA en la nube ni dependencias de compilación. Exploración de ciclos, oráculo, escritura, respiración y creación. La custodia privada sincroniza el Atlas entre los dos sitios mediante una bóveda cifrada en el Mac, independiente de GitHub Pages.
@@ -32,3 +32,6 @@ Imágenes de Webb NASA/ESA/CSA/STScI con sus créditos y fuentes; esquema origin
 node --test tests/*.test.mjs
 ```
 Verifica calendarios, posiciones Tzolk’in, tonos, AES-GCM, archivos, API multipart, CAS, integridad, caché y fusión. No ejecuta llamadas a la bóveda real.
+
+### Plasmas, heptadas y audio de cuarzo
+En Ciclos se incluye un mapa de los siete plasmas y chakras en la interpretación de la Ley del Tiempo, 52 senderos de heptada y siete mudras históricos documentados como biblioteca independiente. En Frecuencia hay nueve cuencos originales con tonos fundamentales exactos; pueden descargarse a la caché con el botón voluntario, sin reproducir música ajena ni hacer promesas médicas.
