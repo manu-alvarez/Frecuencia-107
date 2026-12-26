@@ -1,5 +1,5 @@
-import {kinInfo,kinNumber,localISO,parseDate,mod} from './core.mjs?v=1.3.2';
-import {PSI} from './psi-data.mjs?v=1.3.2';
+import {kinInfo,kinNumber,localISO,parseDate,mod} from './core.mjs?v=1.3.4';
+import {PSI} from './psi-data.mjs?v=1.3.4';
 export const wrap=(v,n)=>mod(v-1,n)+1;
 export const CASTLES=[['Rojo Oriental','Girar','Nacimiento y puesta en movimiento'],['Blanco Norte','Cruzar','Soltar y discernir'],['Azul Occidental','Quemar','Transformar y crear'],['Amarillo Sur','Dar','Integrar y madurar'],['Verde Central','Encantar','Reunir y trascender']];
 export const ARCHETYPES=['Fuerza Primigenia','Suma Sacerdotisa','Soñador','Inocente','Iniciado Serpiente','Hierofante','Avatar','Artista','Sanadora','Compasivo','Ilusionista','Sabio','Profeta','Mago','Vidente','Descubridor','Navegante','Yogui','Cambiador de Mundos','Iluminado'];

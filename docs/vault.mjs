@@ -1,4 +1,4 @@
-import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.3.2';
+import { backup, validateBackup, encryptBackup, decryptBackup, to64 } from './core.mjs?v=1.3.4';
 
 // Browser-side encrypted vault. The server sees a derived bearer, ciphertext,
 // hashes and revision metadata; never receives the phrase or snapshot plaintext.
@@ -122,7 +122,7 @@ export function mergeVaultSnapshots(localRaw,remoteRaw){
 
 // UI controller: app provides volatile storage when onUnlock fires; callbacks
 // must not persist plaintext while unlocked. No secrets in URL, storage or logs.
-export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnapshot,loadSnapshot,onLock,onUnlock,mergeSnapshots=mergeVaultSnapshots,fetchImpl=globalThis.fetch,debounceMs=1400}={}){
+export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnapshot,loadSnapshot,onLock,onUnlock,mergeSnapshots=mergeVaultSnapshots,fetchImpl=globalThis.fetch,debounceMs=1400,autoConnect=true}={}){
  if(!root||typeof exportSnapshot!=='function'||typeof loadSnapshot!=='function')throw Error('Faltan los callbacks de custodia.');
  let api=null,server=null,phrase='',token='',head=null,session=null,active=false,busy=false,dirty=false,conflict=false,suspended=false,changeNumber=0,timer=null,destroyed=false,stage='closed';
  let statusText='Conserva este espacio en tu dispositivo o abre tu bóveda privada.',configured=false,cache=null;
@@ -181,7 +181,7 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
   function selectEndpoint(value){if(active||stage!=='closed'||busy)return;if(value&&!window.confirm('¿Confirmas que esta dirección HTTPS pertenece a tu propio Mac? '+value))return;resetSession();cache?.close();currentEndpoint=value;configured=!!value;cache=configured?createVaultCache(value):null;try{if(value)localStorage.setItem(endpointKey,value);else localStorage.removeItem(endpointKey)}catch{setStatus('No se pudo recordar la dirección; se usará solo en esta pestaña.')}cacheLine.textContent='La última revisión verificada se conserva cifrada en este navegador si hay espacio.';renderForm();if(value)setStatus('Dirección configurada. Elige conectar cuando tu Mac esté encendido.');else setStatus('Dirección olvidada. No se borran las revisiones cifradas anteriores.');}
   const save=btn('Guardar dirección',()=>{try{selectEndpoint(validateVaultOrigin(input.value));}catch(e){setStatus(e.message||'La dirección no es válida.')}});box.append(summary,label,hint,save,btn('Olvidar dirección',()=>selectEndpoint('')));form.append(box);if(!configured)box.open=true;
  }
- function renderForm(){direct.replaceChildren();if(configured&&currentEndpoint&&new URL(currentEndpoint).origin!==location.origin){const a=make('a','button ghost small','Abrir bóveda directamente en mi Mac');a.href=currentEndpoint.replace(/\/+$/,'')+'/#custodia';direct.append(a,make('p','muted fineprint','Si Safari bloquea la conexión de esta página a tu red privada, utiliza este acceso directo. Es la misma bóveda.'));}form.replaceChildren();if(!configured){form.append(make('p','vault-pending','Sincronización pendiente de configurar el Mac. Las copias cifradas locales siguen disponibles.'));endpointForm();renderActions();return;}
+ function renderForm(){direct.replaceChildren();if(configured&&currentEndpoint&&new URL(currentEndpoint).origin!==location.origin){const a=make('a','button primary small','Abrir bóveda en el Mac · conexión directa');a.href=currentEndpoint.replace(/\/+$/,'')+'/#custodia';direct.append(a,make('p','muted fineprint','Si Safari bloquea la conexión de esta página a tu red privada, utiliza este acceso directo. Es la misma bóveda.'));}form.replaceChildren();if(!configured){form.append(make('p','vault-pending','Sincronización pendiente de configurar el Mac. Las copias cifradas locales siguen disponibles.'));endpointForm();renderActions();return;}
   if(stage==='closed'){form.append(btn('Conectar con mi bóveda',()=>run(begin),'button primary'),btn('Recuperar copia del dispositivo',()=>run(recoverCache)),btn('Leer copia sin conexión',()=>run(readCache)));endpointForm();}
   else if(stage==='login'||stage==='activate'){
    const activation=stage==='activate';let code,again,mergeInput;
@@ -194,7 +194,7 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
    form.onsubmit=e=>{e.preventDefault();if(busy)return;let secret=p.value,codeValue=code?.value||'',matches=again?.value===secret,combineLocal=!!mergeInput?.checked;p.value='';if(code)code.value='';if(again)again.value='';void run(async()=>{
     if(secret.length<8)throw Error('Usa una frase de ocho caracteres o más.');if(activation&&(!matches||!codePattern.test(codeValue))){secret='';codeValue='';throw Error('Comprueba que ambas frases coincidan y el código tenga 43 caracteres.');}
     try{const salt=activation?authSalt():server.authSalt;const derived=await deriveVaultToken(secret,salt);if(activation){await api.activate(codeValue,salt,derived);server={...server,activated:true,authSalt:salt};}const h=await api.head(derived);phrase=secret;token=derived;secret='';codeValue='';head=h;
-     if(!h.current){stage='initial';setStatus('Bóveda activa y vacía. Decide qué quieres guardar como primera copia.');renderForm();return;}
+     if(!h.current){stage='initial';setStatus('Bóveda activa y vacía. Preparando tu primera copia sin borrar datos locales.');renderForm();try{const local=rawSnapshot(await exportSnapshot());await openWith(local,h,{needsUpload:true});await sync();return}catch(error){if(active)throw error;stage='initial';renderForm();throw error}}
      const envelope=await api.readEnvelope(token,h.current);let snap=await decryptedRaw(envelope,phrase);await keepCache(h,envelope);if(combineLocal){const local=rawSnapshot(await exportSnapshot());snap=rawSnapshot(await mergeSnapshots(local,snap));}await openWith(snap,h,{needsUpload:combineLocal});if(combineLocal)await sync();
     }catch(error){secret='';codeValue='';if(!active){resetSession();renderForm()}throw error;}
    });};
@@ -212,6 +212,6 @@ export function mountVault(root,{endpoint='',allowEndpointInput=false,exportSnap
  const beforeUnload=e=>{if(active&&dirty){e.preventDefault();e.returnValue='';}};
  const pageHide=e=>{if(e.persisted){const wasActive=active;offlineDialog?.close();resetSession();if(wasActive)void onLock?.();renderForm();setStatus('Bóveda bloqueada al salir de esta página.')}};
  window.addEventListener('beforeunload',beforeUnload);window.addEventListener('pagehide',pageHide);
- root.classList.add('panel','vault-panel');root.replaceChildren(title,intro,stateLine,cacheLine,form,direct,actions,warning);renderForm();
+ root.classList.add('panel','vault-panel');root.replaceChildren(title,intro,stateLine,direct,cacheLine,form,actions,warning);renderForm();if(configured&&autoConnect)queueMicrotask(()=>void run(begin));
  return {notifyChange,isUnlocked:()=>active,listPersonalAudio:()=>{if(!active||!token)throw Error('Bóveda cerrada.');return api.listPersonalAudio(token)},readPersonalAudio:track=>{if(!active||!token)throw Error('Bóveda cerrada.');return api.readPersonalAudio(token,track)},lock:()=>run(()=>closeSession()),syncNow:()=>run(async()=>{suspended=false;await sync()}),refresh:()=>run(refresh),destroy(){destroyed=true;window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('pagehide',pageHide);offlineDialog?.close();cache?.close();const wasActive=active;resetSession();if(wasActive)void onLock?.();root.replaceChildren();}};
 }

@@ -1,19 +1,20 @@
-import {mountBackgroundMusic} from './background-music.mjs?v=1.3.2';
-import {mountPlasmas} from './plasma.mjs?v=1.3.2';
-import {mountBowls} from './bowls.mjs?v=1.3.2';
-import {mountVault} from './vault.mjs?v=1.3.2';
-import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.3.2';
-import {mountCosmos} from './cosmos.mjs?v=1.3.2';
-import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.3.2';
-import {toneGlyph} from './tone.mjs?v=1.3.2';
-import {mountGalaxy} from "./galaxy.mjs?v=1.3.2";
-import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.3.2";
-import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.3.2";
+import {mountBackgroundMusic} from './background-music.mjs?v=1.3.4';
+import {mountPlasmas} from './plasma.mjs?v=1.3.4';
+import {mountBowls} from './bowls.mjs?v=1.3.4';
+import {mountVault} from './vault.mjs?v=1.3.4';
+import {VAULT_ENDPOINT,VAULT_ENDPOINT_EDITABLE} from './vault-config.mjs?v=1.3.4';
+import {mountCosmos} from './cosmos.mjs?v=1.3.4';
+import {matrixCell,moonDate,psiFor,GAP} from './galaxy-core.mjs?v=1.3.4';
+import {toneGlyph} from './tone.mjs?v=1.3.4';
+import {mountGalaxy} from "./galaxy.mjs?v=1.3.4";
+import {SEALS,TONES,CATEGORIES,MOODS,NEEDS,STEPS,QUESTIONS,mod,localISO,parseDate,kinNumber,kinInfo,dailyQuestion,newEntry,makeReflection,searchEntries,validateBackup,mergeEntries,backup,encryptBackup,decryptBackup,MAX_ATTACHMENT_BYTES,MAX_ATLAS_MEDIA_BYTES,attachmentKey} from "./core.mjs?v=1.3.4";
+import {readMedia,storeMedia,removeMedia,backupMedia,importMedia,setVaultMedia,clearVaultMedia} from "./media.mjs?v=1.3.4";
 const $=id=>document.getElementById(id);
 const $$=sel=>[...document.querySelectorAll(sel)];
 const on=(id,event,fn)=>$(id).addEventListener(event,fn);
 const node=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
 const key="frecuencia107.v1",qkey="frecuencia107.effects.quiet";
+let enteredNow=false;
 let state={entries:[],anchor:"",quiet:false},legacyState={entries:[],anchor:"",quiet:false},legacyBirth='',vaultSession=false,vault=null,hadStorageError=false,bowlControl=null,plasmaControl=null,musicControl=null;
 try{const raw=localStorage.getItem(key);if(raw){const stored=JSON.parse(raw);legacyState={...validateBackup({...stored,format:"frecuencia107",version:2},{metadataOnly:true}),quiet:!!stored.quiet}}legacyBirth=localStorage.getItem('frecuencia107.profile.v1')||$('galaxyRoot').dataset.birth||'';state.quiet=localStorage.getItem(qkey)==='true'||legacyState.quiet}catch(e){hadStorageError=true;console.warn("Local data could not be opened",e)}
 function requirePersonal(){if(vaultSession)return true;go('custodia');toast('Abre tu bóveda para guardar recuerdos y archivos. Los ciclos y el refugio siguen abiertos.');return false}
@@ -26,7 +27,7 @@ const currentTab=()=>location.hash.replace(/^#/,"");
 const views=["umbral","brujula","atlas","frecuencia","sincronario","custodia"];
 function go(view){location.hash=views.includes(view)?view:"umbral"}
 function showView(){
- const active=views.includes(currentTab())?currentTab():"umbral";
+ const active=!vaultSession?"custodia":views.includes(currentTab())?currentTab():"umbral";
  $$("[data-view]").forEach(el=>{el.hidden=el.dataset.view!==active});
  $$("[data-nav]").forEach(el=>{const selected=el.dataset.nav===active;el.classList.toggle("active",selected);if(selected)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
  if(active==="atlas") renderAtlas();
@@ -255,14 +256,14 @@ function downloadBackup(data,encrypted=false){download(new Blob([JSON.stringify(
 async function completeBackup(){if(!vaultSession){const files=await backupMedia(legacyState.entries);return backup(legacyState.entries,legacyState.anchor,files,legacyBirth)}const files=await backupMedia(state.entries);return backup(state.entries,state.anchor,files,galaxy?.profile())}
 function setVaultAccess(open){
  if(!open)musicControl?.lockPersonal();
- vaultSession=open;setVaultMedia(open);state={entries:[],anchor:'',quiet:state.quiet};
+ vaultSession=open;enteredNow=open;document.body.classList.toggle("locked-entry",!open);$("custodiaTitle").textContent=open?"Lo tuyo sigue siendo tuyo.":"Abre tu universo.";if(!open)showView();setVaultMedia(open);state={entries:[],anchor:'',quiet:state.quiet};
  if(!open){resetReflection();['creativeTitle','creativeText','entryTitle','entryText','entryTags','atlasSearch','backupPass','importPass','anchorText'].forEach(id=>{$(id).value=''});$('entryFiles').value='';$('importFile').value='';$('importName').textContent='No hay archivo seleccionado.';importFile=null;
  if($('entryDialog').open)$('entryDialog').close();cleanupMediaPreviews();editing=null;staged=[];$('entryMediaList').replaceChildren();stopSpeech();clearMusic();}
 
- galaxy?.setProfile('');renderAtlas();updateCounters();$('vaultBanner').textContent=open?'Bóveda abierta · tus recuerdos se sincronizan con el Mac.':'Bóveda cerrada · los espacios de exploración están disponibles.';
+ galaxy?.setProfile('');renderAtlas();updateCounters();$('vaultBanner').textContent=open?'Bóveda abierta · tus recuerdos se sincronizan con el Mac.':'Entra con tu frase para abrir tu espacio.';
  $('vaultBanner').classList.toggle('open',open);$('personalTools').hidden=!open;
 }
-async function loadVaultSnapshot(raw){const data=validateBackup(raw);clearVaultMedia();await importMedia(data.files||[],data.entries);state={...state,entries:data.entries,anchor:data.anchor};galaxy?.setProfile(data.profileBirth||'');$('anchorText').value=state.anchor;renderAtlas();updateCounters();galaxy?.refresh();void musicControl?.refreshPersonal()}
+async function loadVaultSnapshot(raw){const data=validateBackup(raw);clearVaultMedia();await importMedia(data.files||[],data.entries);state={...state,entries:data.entries,anchor:data.anchor};galaxy?.setProfile(data.profileBirth||'');$('anchorText').value=state.anchor;renderAtlas();updateCounters();galaxy?.refresh();if(enteredNow){enteredNow=false;go('umbral');showView();}void musicControl?.refreshPersonal()}
 vault=mountVault($('vaultRoot'),{endpoint:VAULT_ENDPOINT,allowEndpointInput:VAULT_ENDPOINT_EDITABLE,exportSnapshot:completeBackup,loadSnapshot:loadVaultSnapshot,onUnlock:()=>setVaultAccess(true),onLock:()=>setVaultAccess(false)});
 $('legacyNotice').hidden=!(legacyState.entries.length||legacyState.anchor||legacyBirth);
 $('personalTools').hidden=true;
