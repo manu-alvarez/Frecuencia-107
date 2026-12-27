@@ -39,6 +39,18 @@ function showView(){
  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",showView);
+// Contextual shortcuts expose their own folded panel, without changing any vault or route semantics.
+function revealSection(id,view){
+ if(!vaultSession)return;
+ if(view&&views.includes(view)&&currentTab()!==view)go(view);
+ const target=$(id);if(!target)return;
+ for(let el=target;el;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true}
+ setTimeout(()=>{if(!vaultSession||target.closest('[data-view]')?.hidden)return;target.scrollIntoView({block:'start',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'})},80);
+}
+$$('[data-reveal]').forEach(control=>control.addEventListener('click',e=>{
+ const target=$(control.dataset.reveal);if(!target)return;
+ e.preventDefault();revealSection(target.id,target.closest('[data-view]')?.dataset.view);
+}));
 document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();$("main").focus();$("main").scrollIntoView()});
 $$("[data-go]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.go)));
 $$("[data-close]").forEach(x=>x.addEventListener("click",()=>$(x.dataset.close).close()));
@@ -293,10 +305,10 @@ on("importBtn","click",async()=>{
 mountCosmos($("cosmosGallery"),{onReflect:(title,text)=>{if(!formEntry())return;$("entryTitle").value=title;$("entryCategory").value="simbolo";$("entryText").value=text;}});
 plasmaControl=mountPlasmas($("plasmaRoot"),{getBirth:()=>galaxy?.profile()||(vaultSession?legacyBirth:''),onReflect:(title,text)=>{if(!formEntry())return;$( "entryTitle").value=title;$("entryCategory").value="simbolo";$("entryText").value=text}});
 bowlControl=mountBowls($("bowlRoot"),{onPlay:()=>{stopSound();$("musicPlayer").pause()}});
-const plasmaNav=()=>{go('sincronario');setTimeout(()=>{$('plasmaRoot').scrollIntoView({block:'start',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'})},80)};
+const plasmaNav=()=>revealSection('plasmaRoot','sincronario');
 on('explorePlasma','click',plasmaNav);
 const refreshPlasma=()=>plasmaControl?.refresh();window.addEventListener('focus',refreshPlasma);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlasma()});setInterval(refreshPlasma,60000);
-musicControl=mountBackgroundMusic({toggle:$("backgroundMusicToggle"),play:$("backgroundMusicPlay"),slider:$("backgroundMusicVolume"),player:$("backgroundMusicPlayer"),status:$("backgroundMusicStatus"),chooser:$("backgroundMusicChoice"),fileInput:$("backgroundMusicFile"),personalLabel:$("backgroundMusicChoiceLabel"),trackLabel:$("backgroundMusicTitle"),listPersonal:()=>vault.listPersonalAudio(),readPersonal:track=>vault.readPersonalAudio(track),isUnlocked:()=>vault?.isUnlocked()===true,onNeedSource:()=>{go('frecuencia');setTimeout(()=>$('backgroundMusic').scrollIntoView({block:'start',behavior:state.quiet||prefersReduced.matches?'instant':'smooth'}),80)}});
+musicControl=mountBackgroundMusic({toggle:$("backgroundMusicToggle"),play:$("backgroundMusicPlay"),slider:$("backgroundMusicVolume"),player:$("backgroundMusicPlayer"),status:$("backgroundMusicStatus"),chooser:$("backgroundMusicChoice"),fileInput:$("backgroundMusicFile"),personalLabel:$("backgroundMusicChoiceLabel"),trackLabel:$("backgroundMusicTitle"),listPersonal:()=>vault.listPersonalAudio(),readPersonal:track=>vault.readPersonalAudio(track),isUnlocked:()=>vault?.isUnlocked()===true,onNeedSource:()=>revealSection('backgroundMusic','frecuencia')});
 updateMotion();updateCounters();renderStep();renderAtlas();showView();
 if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. Se conserva intacto; recupera una copia cuando puedas.");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){

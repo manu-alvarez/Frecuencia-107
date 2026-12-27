@@ -6,3 +6,6 @@ La música personal se obtiene después de autenticarse, nunca de esta distribuc
 
 ## Desarrollo
 `node --test tests/*.test.mjs` desde la raíz. Código estático ES modules en `docs/`, fuente de GitHub Pages.
+
+## 1.4.2 · Recorrido
+La energía del día orienta un recorrido flexible: Hoy → Ciclos → Brújula → Refugio → Atlas. Se conservan las seis rutas originales (incluida Custodia), controles y contenido. Las áreas de profundización se despliegan voluntariamente y sus accesos directos abren el panel correspondiente. La entrada, datos, cifrado, música, sincronización y backend permanecen intactos.

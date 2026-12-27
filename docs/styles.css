@@ -51,3 +51,76 @@ audio:not([hidden]),video:not([hidden]){display:block;width:100%;max-width:100%;
 .locked-entry .vault-direct { margin-block:8px; }
 .locked-entry .topbar { justify-content:center; }
 @media(max-width:660px){.locked-entry {padding-bottom:env(safe-area-inset-bottom,0px)}}
+
+/* 1.4.2 · Recorrido: mismas constelaciones, una jerarquía clara. */
+.home-intro{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.35fr);gap:16px;align-items:stretch}
+.home-intro>.hero{min-height:320px}
+.home-intro>.hero .hero-content{padding:30px 28px;max-width:76%}
+.home-intro>.hero h1{font-size:clamp(2.6rem,4vw,4.4rem)}
+.home-intro>.hero .subtitle{font-size:clamp(1.05rem,1.55vw,1.4rem);margin-top:12px}
+.home-intro>.hero .greeting{margin-top:14px;line-height:1.55}
+.home-intro>.hero .hero-actions{margin-top:18px}
+.journey-today{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:14px;padding:22px;margin-top:0;border-color:#76bce453}
+.journey-stage{display:flex;gap:12px;align-items:center}
+.journey-stage>div{min-width:0}
+.journey-index{display:grid;place-items:center;flex:none;width:39px;height:39px;border:1px solid #78c7e989;border-radius:50%;font:600 .82rem/1 var(--sans);color:#e0f6ff;background:radial-gradient(circle,#244a7a,#0a142a 69%);box-shadow:0 0 17px #48a8e42e}
+.daily-bar .journey-index{font-size:.82rem;color:#e0f6ff}
+.journey-stage .eyebrow{margin-bottom:3px}
+.journey-stage h2{font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.16}
+.journey-today .daily-prompt{border-left:0;border-top:1px solid var(--border);padding:11px 0 0}
+.journey-today .daily-links{display:flex;gap:8px;flex-wrap:wrap}
+.journey-today .daily-links>*{flex:1}
+.journey-heading{margin-top:26px}
+.journey-heading p.muted{margin-top:4px}
+.journey-explore{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;border:1px solid #7db2e34f;border-radius:var(--radius);background:linear-gradient(125deg,#142b4bb0,#0a172ddc);margin-bottom:12px}
+.journey-explore h3{margin:0 0 2px}
+.journey-explore p.muted{font-size:.9rem}
+.journey-portals .portal-card{min-height:198px}
+.journey-portals .portal-art{height:80px;margin-bottom:8px}
+.journey-portals .portal-link{margin-top:10px}
+.journey-quick,.journey-next{display:flex;gap:9px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:15px 0}
+.journey-next{justify-content:space-between;margin-top:22px}
+.journey-fold{border:1px solid #6b95cb52;border-radius:var(--radius);background:#101b31ac;padding:0;overflow:clip;margin:12px 0 0}
+.journey-fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:14px 19px;cursor:pointer;color:var(--ink);font-weight:550}
+.journey-fold>summary::-webkit-details-marker{display:none}
+.journey-fold>summary:hover,.journey-fold>summary:focus-visible{background:#2036509a}
+.journey-fold>summary::after{content:"＋";flex:none;color:var(--cyan);font-size:1.3rem;line-height:1}
+.journey-fold[open]>summary::after{content:"−"}
+.journey-fold[open]>summary{border-bottom:1px solid var(--border)}
+.journey-fold>summary strong,.journey-fold>summary small{display:block}
+.journey-fold>summary strong{font:500 1.2rem/1.3 var(--serif);color:#dcedff}
+.journey-fold>summary small{color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:3px}
+.journey-fold-body{padding:13px;min-width:0}
+.journey-fold>.section-head,.journey-fold>.cosmos-grid,.journey-fold>.return-banner{margin-inline:14px}
+.journey-fold>.return-banner{margin-bottom:14px}
+.journey-fold .library-panel{margin:12px}
+.journey-fold .section-head:first-child{margin-top:5px}
+.journey-fold .matrix-panel,.journey-fold .plasma-root{margin-top:0}
+[data-reveal]{scroll-margin-top:12px}
+@media(max-width:900px){.home-intro{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}.home-intro>.hero .hero-content{max-width:88%;padding:24px}.journey-today{padding:17px}.journey-today .daily-links{gap:7px}.journey-today .daily-links>*{min-width:0}}
+@media(max-width:660px){
+ .home-intro{grid-template-columns:minmax(0,1fr);gap:12px}
+ .journey-today{padding:16px;gap:10px}
+ .journey-stage h2{font-size:1.48rem}
+ .journey-today .daily-links{flex-wrap:wrap}
+ .journey-today .daily-links>*{flex:1;padding-inline:8px}
+ .home-intro>.hero{padding-top:120px;min-height:0}
+ .home-intro>.hero .hero-image{height:190px;background-position:center 42%}
+ .home-intro>.hero .hero-content{padding:0 19px 19px;max-width:100%;margin-top:0}
+ .home-intro>.hero h1{font-size:clamp(2rem,7.8vw,3rem)}
+ .home-intro>.hero .hero-actions{flex-direction:row;align-items:stretch;gap:6px;margin-top:12px}
+ .home-intro>.hero .hero-actions>*{flex:1;min-width:0;padding:9px;font-size:.81rem}
+ .home-intro>.hero .greeting{margin-top:9px}
+ .journey-explore{align-items:flex-start;flex-direction:column;padding:13px;gap:9px}
+ .journey-explore>.button{width:100%}
+ .journey-portals .portal-card{min-height:118px}
+ .journey-portals .portal-art{width:80px;height:80px;margin:0}
+ .journey-portals .portal-link{margin-top:5px}
+ .journey-fold>summary{padding:13px;gap:10px}
+ .journey-fold>summary strong{font-size:1.16rem}
+ .journey-fold>summary small{font-size:.79rem}
+ .journey-fold-body{padding:7px}
+ .journey-fold .library-panel{margin:7px}
+ .journey-next,.journey-quick{justify-content:stretch;gap:7px}
+ .journey-next>.button,.journey-quick>.button{flex:1;min-width:0}
+}
