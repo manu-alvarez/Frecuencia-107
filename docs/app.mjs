@@ -1,5 +1,5 @@
 import {mountLibrary,appendOfflineLibrary} from './library.mjs?v=1.4.0';
-import {mountBackgroundMusic} from './background-music.mjs?v=1.4.1';
+import {mountBackgroundMusic} from './background-music.mjs?v=1.4.2-musica-local';
 import {mountPlasmas} from './plasma.mjs?v=1.4.0';
 import {mountBowls} from './bowls.mjs?v=1.4.0';
 import {mountVault} from './vault.mjs?v=1.4.0';
@@ -312,7 +312,7 @@ bowlControl=mountBowls($("bowlRoot"),{onPlay:()=>{stopSound();$("musicPlayer").p
 const plasmaNav=()=>revealSection('plasmaRoot','sincronario');
 on('explorePlasma','click',plasmaNav);
 const refreshPlasma=()=>plasmaControl?.refresh();window.addEventListener('focus',refreshPlasma);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlasma()});setInterval(refreshPlasma,60000);
-musicControl=mountBackgroundMusic({toggle:$("backgroundMusicToggle"),play:$("backgroundMusicPlay"),slider:$("backgroundMusicVolume"),player:$("backgroundMusicPlayer"),status:$("backgroundMusicStatus"),chooser:$("backgroundMusicChoice"),fileInput:$("backgroundMusicFile"),personalLabel:$("backgroundMusicChoiceLabel"),trackLabel:$("backgroundMusicTitle"),listPersonal:()=>vault.listPersonalAudio(),readPersonal:track=>vault.readPersonalAudio(track),isUnlocked:()=>vault?.isUnlocked()===true,onNeedSource:()=>revealSection('backgroundMusic','frecuencia')});
+musicControl=mountBackgroundMusic({toggle:$("backgroundMusicToggle"),play:$("backgroundMusicPlay"),slider:$("backgroundMusicVolume"),player:$("backgroundMusicPlayer"),status:$("backgroundMusicStatus"),chooser:$("backgroundMusicChoice"),fileInput:$("backgroundMusicFile"),personalLabel:$("backgroundMusicChoiceLabel"),trackLabel:$("backgroundMusicTitle"),remember:$("backgroundMusicRemember"),forget:$("backgroundMusicForget"),listPersonal:()=>vault.listPersonalAudio(),readPersonal:track=>vault.readPersonalAudio(track),isUnlocked:()=>vault?.isUnlocked()===true,onNeedSource:()=>revealSection('backgroundMusic','frecuencia')});
 updateMotion();updateCounters();renderStep();renderAtlas();showView();
 if(hadStorageError)toast("No se pudo leer el almacenamiento anterior. Se conserva intacto; recupera una copia cuando puedas.");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){
