@@ -25,7 +25,7 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");
 function updateCounters(){$("backupCount").textContent=state.entries.length;$("anchorPreview").textContent=state.anchor||"Puedes guardar algo que quieras recordar cuando necesites un punto de apoyo.";$("helpAnchor").textContent=state.anchor?"Tu ancla: "+state.anchor:""}
 function save(entry){const entries=mergeEntries(state.entries,[entry]);if(!persist({...state,entries}))return false;renderAtlas();updateCounters();return true}
 const currentTab=()=>location.hash.replace(/^#/,"");
-const views=["umbral","brujula","atlas","frecuencia","sincronario","custodia"];
+const views=["umbral","brujula","atlas","frecuencia","sincronario","cristales","custodia"];
 function go(view){location.hash=views.includes(view)?view:"umbral"}
 function showView(){
  const active=!vaultSession?"custodia":views.includes(currentTab())?currentTab():"umbral";
