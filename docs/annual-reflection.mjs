@@ -1,4 +1,4 @@
-import {kinInfo,kinNumber,localISO} from './core.mjs?v=1.4.0';
+import {kinInfo,kinNumber,localISO,parseDate} from './core.mjs?v=1.4.0';
 import {personalYear} from './galaxy-core.mjs?v=1.4.0';
 
 const SEAL_THEMES=Object.freeze([
@@ -49,4 +49,25 @@ export function annualReading(birth,date=localISO()){
   :[year.prompt,year.tonePrompt,`¿Qué gesto de tu ${natal.sealName} puede poner en práctica esta reflexión?`];
  const end=new Date(Date.parse(transit.next+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  return {natal,year,start:transit.start,end,next:transit.next,seal:SEAL_THEMES[year.seal-1],tone:TONE_THEMES[year.tone-1],relationship,prompts};
+}
+
+// El año colectivo del sincronario moderno comienza el 26 de julio, no en el cumpleaños.
+export function collectiveReading(birth='',date=localISO()){
+ const d=parseDate(date);if(!d)return null;
+ const y=d.getUTCFullYear(),startYear=date.slice(5)>='07-26'?y:y-1;
+ const start=String(startYear).padStart(4,'0')+'-07-26',next=String(startYear+1).padStart(4,'0')+'-07-26',end=String(startYear+1).padStart(4,'0')+'-07-25';
+ const collective=kinInfo(kinNumber(start));if(!collective)return null;
+ const annual=annualReading(birth,date);
+ let relationship=null,prompts=[];
+ if(annual){
+  const {natal,year}=annual;
+  if(natal.kin===107&&year.kin===42&&collective.kin===229){
+   relationship='Tu Mano Eléctrica Azul convierte conocimiento y cuidado en acción. Tu tránsito Viento Eléctrico Blanco invita a expresar ese conocimiento y escuchar antes de actuar. La Luna Galáctica Roja, como marco colectivo, propone dar espacio a lo que sientes y revisar la coherencia entre emoción, palabra y gesto. La relación simbólica entre los tres ciclos es alinear lo que sientes, lo que comunicas y lo que decides hacer.';
+   prompts=['Antes de responder a una emoción intensa, detente, escucha qué necesitas y ponlo en palabras sin juzgarte.','Comparte un aprendizaje o una propuesta con claridad; comprueba si el gesto que haces después refleja lo que has dicho.','Elige un compromiso de servicio que puedas sostener: cuidar también tus propios límites forma parte de la coherencia.'];
+  }else{
+   relationship=`Tu Kin natal ${natal.kin} (${natal.name}) aporta ${natal.quality.toLocaleLowerCase('es')}; el tránsito personal ${year.kin} (${year.name}) propone ${year.quality.toLocaleLowerCase('es')}; el colectivo ${collective.kin} (${collective.name}) invita a reflexionar sobre ${collective.quality.toLocaleLowerCase('es')}. Puedes ponerlos en relación desde ${natal.stage.toLocaleLowerCase('es')}, ${year.stage.toLocaleLowerCase('es')} y ${collective.stage.toLocaleLowerCase('es')}, sin convertir el calendario en una predicción.`;
+   prompts=[collective.prompt,collective.tonePrompt,`¿Cómo puedo integrar el tema del año personal, ${year.quality.toLocaleLowerCase('es')}, en un gesto coherente con mi Kin natal?`];
+  }
+ }
+ return {collective,start,end,next,seal:SEAL_THEMES[collective.seal-1],tone:TONE_THEMES[collective.tone-1],relationship,prompts,natal:annual?.natal??null,year:annual?.year??null};
 }

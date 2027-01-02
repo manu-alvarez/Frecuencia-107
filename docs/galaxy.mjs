@@ -2,7 +2,7 @@ import {kinInfo,kinNumber,localISO,parseDate,SEALS,TONES} from './core.mjs?v=1.4
 import {oracle,psiFor,moonDate,nextReturn,personalYear,birthWave,digitRoot,CASTLES,GAP,ARCHETYPES} from './galaxy-core.mjs?v=1.4.0';
 import {toneGlyph} from './tone.mjs?v=1.4.0';
 import {personalDaily} from './daily-reflection.mjs?v=1.4.2-personal';
-import {annualReading} from './annual-reflection.mjs?v=1.4.2-anual';
+import {annualReading,collectiveReading} from './annual-reflection.mjs?v=1.4.2-colectivo';
 const roles={guia:['Guía','Dirección','Arriba'],antipoda:['Antípoda','Desafío','Izquierda'],destino:['Destino','Centro','Centro'],analogo:['Análogo','Apoyo','Derecha'],oculto:['Oculto','Complemento','Abajo']};
 const kin107Text={destino:'La mano convierte lo aprendido en algo que existe. ¿Qué puedes cuidar, terminar o crear hoy, aunque sea pequeño?',guia:'Recupera la curiosidad, el juego y la posibilidad de experimentar sin que todo tenga que salir bien.',analogo:'Tu libertad empieza por reconocer qué eliges tú y qué aceptas por costumbre. ¿Qué decisión respeta tus propios valores?',antipoda:'Si te pierde el ruido, vuelve a lo concreto: dónde estás, qué necesitas y cuál es el próximo paso posible. No toda coincidencia requiere una respuesta.',oculto:'Deja espacio para escuchar antes de actuar. ¿Qué aparece cuando no intentas resolverlo todo?'};
 const color={Rojo:'#ef777e',Roja:'#ef777e',Blanco:'#dce8f8',Blanca:'#dce8f8',Azul:'#73ddff',Amarillo:'#f6d184',Amarilla:'#f6d184'};
@@ -47,6 +47,21 @@ export function mountGalaxy(root,{onReflect,onExplore,getEntries,volatileProfile
   yearCard.append(el('h4','','Tres formas de llevarlo a tu día'),prompts,button('Reflexionar y guardar',()=>reflect('Tránsito anual · '+transit.year.name,transit.relationship+'\n\n'+transit.prompts.join('\n')),'button primary small'));
   extra.append(yearCard);
  }else if(!nat){extra.append(card('Tránsito de mi año','Indica tu fecha natal para calcular tu ciclo de cumpleaños a cumpleaños y explorar su sentido simbólico.','AÑO PERSONAL'))}
+ const shared=collectiveReading(nat?birthday:'',localISO());
+ if(shared){
+  const sharedCard=el('article','galaxy-card annual-transit collective-transit');
+  sharedCard.append(el('p','eyebrow','AÑO COLECTIVO · SINCRONARIO DREAMSPELL'),el('h3','',`Kin ${shared.collective.kin} · ${shared.collective.name}`),el('p','gold',`${dateFmt(shared.start)} — ${dateFmt(shared.end)}`),el('p','muted','El ciclo de 13 lunas que comienza el 26 de julio es distinto de tu año personal. Es un marco simbólico del sistema moderno Dreamspell, no una predicción colectiva ni un calendario maya histórico.'));
+  const themes=el('div','annual-themes');
+  themes.append(make('div','annual-theme',el('p','eyebrow','SELLO · '+shared.collective.sealName.toUpperCase()),el('h4','',shared.collective.quality),el('p','',shared.seal)),make('div','annual-theme',el('p','eyebrow','TONO '+shared.collective.tone),el('h4','',shared.collective.stage),el('p','',shared.tone)));
+  sharedCard.append(themes);
+  if(shared.relationship){
+   sharedCard.append(el('p','gold',`Natal ${shared.natal.kin} · Personal ${shared.year.kin} · Colectivo ${shared.collective.kin}`),el('h4','','Cómo se relacionan los tres ciclos'),el('p','',shared.relationship),el('h4','','Tres formas de integrarlos en tu vida'));
+   const prompts=el('ul','annual-prompts');for(const prompt of shared.prompts)prompts.append(el('li','',prompt));
+   sharedCard.append(prompts,button('Reflexionar y guardar',()=>reflect('Año colectivo · '+shared.collective.name,shared.relationship+'\n\n'+shared.prompts.join('\n')),'button primary small'));
+  }else sharedCard.append(el('p','muted','Indica tu fecha natal en el mapa para relacionar el ciclo colectivo con tu Kin natal y tu tránsito personal.'));
+  extra.append(sharedCard);
+ }
+
 
  const nums=card('Números espejo','Mira sus relaciones aritméticas y deja que las preguntas sean tuyas.','NUMERACIÓN Y SÍMBOLO');nums.append(el('p','galaxy-number',`${i.kin} → ${digitRoot(i.kin).join(' → ')}`),el('p','muted',`Sello ${i.seal} · Tono ${i.tone} · ${i.kin} + ${261-i.kin} = 261 (destino y oculto)`),el('p','muted','13 × 20 = 260 · 4 × 13 = 52.'));if(nat)nums.append(el('p','gold',`Fecha natal: ${digitRoot(birthday).join(' → ')} · reducción decimal.`));if(i.kin===107)nums.append(el('p','muted','107 es un número primo. Que algo rime no obliga a nada.'));nums.append(button('Guardar una conexión',()=>reflect('Números espejo','¿Qué recuerdo o hecho relaciono con un número? ¿Qué otras explicaciones pueden existir? ¿Qué significado quiero darle?')));extra.append(nums);showEchoes();
  }
